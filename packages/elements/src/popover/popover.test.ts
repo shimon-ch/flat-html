@@ -4,15 +4,15 @@ import { assetBytes, expand, layoutShiftOf, render, squash } from "../../tests/b
 
 const usage = `
 <button type="button" popovertarget="tip">ヒント</button>
-<flat-popover id="tip">
+<vhtml-popover id="tip">
   <p>補足の内容</p>
-</flat-popover>`;
+</vhtml-popover>`;
 
 const usageWithCommand = `
 <button type="button" commandfor="tip" command="toggle-popover">ヒント</button>
-<flat-popover id="tip">
+<vhtml-popover id="tip">
   <p>補足の内容</p>
-</flat-popover>`;
+</vhtml-popover>`;
 
 /**
  * 外側の押下に使うボタン。開くボタンのすぐ下に来て、UA 既定で画面の中央に出る popover とは重ならない。
@@ -24,16 +24,16 @@ const outside = '<p><button type="button">別の操作</button></p>';
 const menu = `
 <button type="button" popovertarget="menu">開く</button>
 <p><a href="#after">後ろのリンク</a></p>
-<flat-popover id="menu">
+<vhtml-popover id="menu">
   <p><a href="#inside">中のリンク</a></p>
   <p><button type="button">中のボタン</button></p>
-</flat-popover>`;
+</vhtml-popover>`;
 
 const hint = `
 <button type="button" popovertarget="menu">メニュー</button>
-<flat-popover id="menu"><p>メニューの内容</p></flat-popover>
+<vhtml-popover id="menu"><p>メニューの内容</p></vhtml-popover>
 <button type="button" popovertarget="tip">ヒント</button>
-<flat-popover id="tip" popover="hint"><p>補足の内容</p></flat-popover>`;
+<vhtml-popover id="tip" popover="hint"><p>補足の内容</p></vhtml-popover>`;
 
 function byId(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -59,15 +59,15 @@ beforeEach(() => {
 });
 
 describe("構造", () => {
-  test("出力の根は <div popover data-flat=popover> で、参照名 flat-popover は残らない", async () => {
+  test("出力の根は <div popover data-vhtml=popover> で、参照名 vhtml-popover は残らない", async () => {
     const html = await expand(usage);
     expect(squash(html)).toBe(
       '<button type="button" popovertarget="tip">ヒント</button>' +
-        '<div popover="" id="tip" data-flat="popover"><p>補足の内容</p></div>',
+        '<div popover="" id="tip" data-vhtml="popover"><p>補足の内容</p></div>',
     );
     render(html);
-    expect(document.querySelector("flat-popover")).toBeNull();
-    expect(byId("tip").dataset["flat"]).toBe("popover");
+    expect(document.querySelector("vhtml-popover")).toBeNull();
+    expect(byId("tip").dataset["vhtml"]).toBe("popover");
   });
 
   test("id はテンプレートが使わないので <div> へ透過し、開くボタンの popovertarget と結び付く", async () => {
@@ -82,10 +82,10 @@ describe("構造", () => {
 
   test("参照タグの popover=manual はテンプレートの popover の値を置き換える", async () => {
     const html = await expand(
-      '<flat-popover id="note" popover="manual"><p>補足の内容</p></flat-popover>',
+      '<vhtml-popover id="note" popover="manual"><p>補足の内容</p></vhtml-popover>',
     );
     expect(squash(html)).toBe(
-      '<div popover="manual" id="note" data-flat="popover"><p>補足の内容</p></div>',
+      '<div popover="manual" id="note" data-vhtml="popover"><p>補足の内容</p></div>',
     );
     render(html);
     expect(byId("note").popover).toBe("manual");

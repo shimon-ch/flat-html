@@ -27,8 +27,8 @@ jobs:
       - run: pnpm exec vp -C packages/vite pack
       - run: pnpm exec vp -C apps/site build
         env:
-          # このリポジトリの Pages の配信パス（ADR-0028）
-          SITE_BASE: /flat-html/
+          # このリポジトリの Pages の配信パス（ADR-0028、名前は ADR-0036）
+          SITE_BASE: /vhtml/
       # 予算は apps/site/lighthouserc.json（ADR-0021）。staticDistDir はこの作業ディレクトリ（リポジトリ直下）基準
       - uses: treosh/lighthouse-ci-action@v12
         with:
@@ -39,7 +39,7 @@ jobs:
       # path は SITE_BASE と揃える。サイトは dist/<SITE_BASE> に出る（apps/site/vite.config.ts の outDir）
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/site/dist/flat-html
+          path: apps/site/dist/vhtml
 
   deploy:
     needs: build

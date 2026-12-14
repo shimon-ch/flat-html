@@ -5,7 +5,7 @@
  */
 
 /** localStorage の鍵。テンプレートのラジオの name と同じにして、読む側が 1 つの名前だけ覚えれば済むようにする。 */
-const KEY = "flat-color-scheme";
+const KEY = "vhtml-color-scheme";
 
 /**
  * 保存先。storage が遮断された文脈（埋め込み、私用閲覧）では localStorage の参照自体が例外を投げるため、

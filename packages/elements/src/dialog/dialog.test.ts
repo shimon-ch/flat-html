@@ -5,10 +5,10 @@ import { assetBytes, expand, layoutShiftOf, render, squash } from "../../tests/b
 /** 開くボタンは利用者が標準の属性で書く。ダイアログの外のページ要素として、前後にボタンを 1 つずつ置く */
 const usage = `
 <button type="button" commandfor="notice" command="show-modal">開く</button>
-<flat-dialog id="notice">
+<vhtml-dialog id="notice">
   <span slot="title">お知らせ</span>
   <p>本文 <a href="#more">詳しく</a></p>
-</flat-dialog>
+</vhtml-dialog>
 <button type="button">後ろのボタン</button>`;
 
 interface Parts {
@@ -52,11 +52,11 @@ beforeEach(() => {
 });
 
 describe("構造", () => {
-  test("出力の根は <dialog data-flat=dialog> で、参照名 flat-dialog は残らない", async () => {
+  test("出力の根は <dialog data-vhtml=dialog> で、参照名 vhtml-dialog は残らない", async () => {
     const html = await expand(usage);
     expect(squash(html)).toBe(
       '<button type="button" commandfor="notice" command="show-modal">開く</button>' +
-        '<dialog id="notice" aria-labelledby="notice-title" data-flat="dialog">' +
+        '<dialog id="notice" aria-labelledby="notice-title" data-vhtml="dialog">' +
         '<h2 id="notice-title"><span>お知らせ</span></h2>' +
         '<p>本文 <a href="#more">詳しく</a></p>' +
         '<button type="button" commandfor="notice" command="close"> 閉じる </button>' +
@@ -64,8 +64,8 @@ describe("構造", () => {
         '<button type="button">後ろのボタン</button>',
     );
     render(html);
-    expect(document.querySelector("flat-dialog")).toBeNull();
-    expect(parts().dialog.dataset["flat"]).toBe("dialog");
+    expect(document.querySelector("vhtml-dialog")).toBeNull();
+    expect(parts().dialog.dataset["vhtml"]).toBe("dialog");
   });
 
   test("id は <dialog> に載り、aria-labelledby が題の <h2> を、閉じるボタンが <dialog> を指す", async () => {
@@ -81,12 +81,12 @@ describe("構造", () => {
 
   test("テンプレートが使わない closedby や aria-describedby は <dialog> へ透過する", async () => {
     const html = await expand(
-      '<flat-dialog id="notice" closedby="any" aria-describedby="notice-body">' +
+      '<vhtml-dialog id="notice" closedby="any" aria-describedby="notice-body">' +
         '<span slot="title">お知らせ</span><p id="notice-body">本文</p>' +
-        "</flat-dialog>",
+        "</vhtml-dialog>",
     );
     expect(squash(html)).toContain(
-      '<dialog id="notice" aria-labelledby="notice-title" closedby="any" aria-describedby="notice-body" data-flat="dialog">',
+      '<dialog id="notice" aria-labelledby="notice-title" closedby="any" aria-describedby="notice-body" data-vhtml="dialog">',
     );
   });
 });

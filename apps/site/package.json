@@ -10,11 +10,11 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@flat-html/css": "workspace:*",
-    "@flat-html/elements": "workspace:*"
+    "@shimon-ch/vhtml-css": "workspace:*",
+    "@shimon-ch/vhtml-elements": "workspace:*"
   },
   "devDependencies": {
-    "@flat-html/vite": "workspace:*",
+    "@shimon-ch/vhtml-vite": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

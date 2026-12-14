@@ -1,10 +1,10 @@
 /* クラスセレクタ禁止。要素と ARIA 状態に当て、変種は data-* だけで表す（ADR-0005）。 */
 html {
-  font-family: var(--flat-font);
-  font-size: var(--flat-font-size);
-  line-height: var(--flat-line-height);
-  background: var(--flat-bg);
-  color: var(--flat-fg);
+  font-family: var(--vhtml-font);
+  font-size: var(--vhtml-font-size);
+  line-height: var(--vhtml-line-height);
+  background: var(--vhtml-bg);
+  color: var(--vhtml-fg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -19,7 +19,7 @@ h4,
 h5,
 h6 {
   line-height: 1.25;
-  margin-block: calc(var(--flat-space) * 3) var(--flat-space);
+  margin-block: calc(var(--vhtml-space) * 3) var(--vhtml-space);
   text-wrap: balance;
 }
 
@@ -51,11 +51,11 @@ blockquote,
 figure,
 details,
 fieldset {
-  margin-block: 0 calc(var(--flat-space) * 2);
+  margin-block: 0 calc(var(--vhtml-space) * 2);
 }
 
 a {
-  color: var(--flat-accent);
+  color: var(--vhtml-accent);
   text-underline-offset: 0.15em;
 }
 
@@ -65,11 +65,11 @@ a:hover {
 
 ul,
 ol {
-  padding-inline-start: calc(var(--flat-space) * 3);
+  padding-inline-start: calc(var(--vhtml-space) * 3);
 }
 
 li + li {
-  margin-block-start: calc(var(--flat-space) / 2);
+  margin-block-start: calc(var(--vhtml-space) / 2);
 }
 
 dt {
@@ -77,18 +77,18 @@ dt {
 }
 
 dd {
-  margin-inline-start: calc(var(--flat-space) * 3);
+  margin-inline-start: calc(var(--vhtml-space) * 3);
 }
 
 hr {
   border: 0;
-  border-block-start: 1px solid var(--flat-border);
-  margin-block: calc(var(--flat-space) * 3);
+  border-block-start: 1px solid var(--vhtml-border);
+  margin-block: calc(var(--vhtml-space) * 3);
 }
 
 blockquote {
-  border-inline-start: 3px solid var(--flat-border);
-  padding-inline-start: calc(var(--flat-space) * 2);
+  border-inline-start: 3px solid var(--vhtml-border);
+  padding-inline-start: calc(var(--vhtml-space) * 2);
 }
 
 code,
@@ -103,19 +103,19 @@ code,
 kbd,
 samp {
   padding: 0.1em 0.3em;
-  border-radius: var(--flat-radius);
-  background: color-mix(in srgb, var(--flat-fg) 8%, transparent);
+  border-radius: var(--vhtml-radius);
+  background: color-mix(in srgb, var(--vhtml-fg) 8%, transparent);
 }
 
 kbd {
-  border: 1px solid var(--flat-border);
+  border: 1px solid var(--vhtml-border);
   border-block-end-width: 2px;
 }
 
 pre {
-  padding: calc(var(--flat-space) * 2);
-  border-radius: var(--flat-radius);
-  background: color-mix(in srgb, var(--flat-fg) 8%, transparent);
+  padding: calc(var(--vhtml-space) * 2);
+  border-radius: var(--vhtml-radius);
+  background: color-mix(in srgb, var(--vhtml-fg) 8%, transparent);
   overflow-x: auto;
 }
 
@@ -133,8 +133,8 @@ table {
 th,
 td {
   text-align: start;
-  padding: var(--flat-space) calc(var(--flat-space) * 1.5);
-  border-block-end: 1px solid var(--flat-border);
+  padding: var(--vhtml-space) calc(var(--vhtml-space) * 1.5);
+  border-block-end: 1px solid var(--vhtml-border);
 }
 
 th {
@@ -144,22 +144,22 @@ th {
 caption {
   text-align: start;
   font-weight: bold;
-  margin-block-end: var(--flat-space);
+  margin-block-end: var(--vhtml-space);
 }
 
 fieldset {
-  border: 1px solid var(--flat-border);
-  border-radius: var(--flat-radius);
-  padding: calc(var(--flat-space) * 2);
+  border: 1px solid var(--vhtml-border);
+  border-radius: var(--vhtml-radius);
+  padding: calc(var(--vhtml-space) * 2);
 }
 
 legend {
-  padding-inline: var(--flat-space);
+  padding-inline: var(--vhtml-space);
 }
 
 label {
   display: inline-block;
-  margin-block-end: calc(var(--flat-space) / 2);
+  margin-block-end: calc(var(--vhtml-space) / 2);
 }
 
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
@@ -167,15 +167,15 @@ select,
 textarea {
   display: block;
   width: 100%;
-  padding: var(--flat-space) calc(var(--flat-space) * 1.5);
-  border: 1px solid var(--flat-border);
-  border-radius: var(--flat-radius);
-  background: var(--flat-bg);
+  padding: var(--vhtml-space) calc(var(--vhtml-space) * 1.5);
+  border: 1px solid var(--vhtml-border);
+  border-radius: var(--vhtml-radius);
+  background: var(--vhtml-bg);
 }
 
 textarea {
   resize: vertical;
-  min-height: calc(var(--flat-space) * 12);
+  min-height: calc(var(--vhtml-space) * 12);
 }
 
 input:disabled,
@@ -198,36 +198,36 @@ input[type="button"],
 input[type="reset"] {
   display: inline-block;
   width: auto;
-  padding: var(--flat-space) calc(var(--flat-space) * 2);
-  border: 1px solid var(--flat-border);
-  border-radius: var(--flat-radius);
-  background: color-mix(in srgb, var(--flat-fg) 6%, var(--flat-bg));
+  padding: var(--vhtml-space) calc(var(--vhtml-space) * 2);
+  border: 1px solid var(--vhtml-border);
+  border-radius: var(--vhtml-radius);
+  background: color-mix(in srgb, var(--vhtml-fg) 6%, var(--vhtml-bg));
   cursor: pointer;
 }
 
 button[data-variant="primary"] {
-  border-color: var(--flat-accent);
-  background: var(--flat-accent);
-  color: var(--flat-bg);
+  border-color: var(--vhtml-accent);
+  background: var(--vhtml-accent);
+  color: var(--vhtml-bg);
 }
 
 button[aria-pressed="true"],
 button[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--flat-accent) 20%, var(--flat-bg));
+  background: color-mix(in srgb, var(--vhtml-accent) 20%, var(--vhtml-bg));
 }
 
 :focus-visible {
-  outline: 2px solid var(--flat-accent);
+  outline: 2px solid var(--vhtml-accent);
   outline-offset: 2px;
 }
 
 details {
-  border: 1px solid var(--flat-border);
-  border-radius: var(--flat-radius);
+  border: 1px solid var(--vhtml-border);
+  border-radius: var(--vhtml-radius);
 }
 
 details[name] + details[name] {
-  margin-block-start: calc(var(--flat-space) * -2 - 1px);
+  margin-block-start: calc(var(--vhtml-space) * -2 - 1px);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
@@ -238,26 +238,26 @@ details[name]:has(+ details[name]) {
 }
 
 summary {
-  padding: var(--flat-space) calc(var(--flat-space) * 2);
+  padding: var(--vhtml-space) calc(var(--vhtml-space) * 2);
   cursor: pointer;
   font-weight: bold;
 }
 
 details[open] > summary {
-  border-block-end: 1px solid var(--flat-border);
+  border-block-end: 1px solid var(--vhtml-border);
 }
 
 details > :not(summary) {
-  padding-inline: calc(var(--flat-space) * 2);
+  padding-inline: calc(var(--vhtml-space) * 2);
 }
 
 details > summary + :not(summary) {
-  padding-block-start: calc(var(--flat-space) * 2);
+  padding-block-start: calc(var(--vhtml-space) * 2);
 }
 
 details > :last-child:not(summary) {
   margin-block-end: 0;
-  padding-block-end: calc(var(--flat-space) * 2);
+  padding-block-end: calc(var(--vhtml-space) * 2);
 }
 
 details::details-content {
@@ -275,14 +275,14 @@ details[open]::details-content {
 
 dialog,
 [popover] {
-  border: 1px solid var(--flat-border);
-  border-radius: var(--flat-radius);
-  padding: calc(var(--flat-space) * 3);
-  background: var(--flat-bg);
-  color: var(--flat-fg);
-  max-inline-size: min(60ch, 100% - var(--flat-space) * 4);
+  border: 1px solid var(--vhtml-border);
+  border-radius: var(--vhtml-radius);
+  padding: calc(var(--vhtml-space) * 3);
+  background: var(--vhtml-bg);
+  color: var(--vhtml-fg);
+  max-inline-size: min(60ch, 100% - var(--vhtml-space) * 4);
   opacity: 0;
-  translate: 0 calc(var(--flat-space) * -1);
+  translate: 0 calc(var(--vhtml-space) * -1);
   transition:
     opacity 0.2s ease,
     translate 0.2s ease,
@@ -310,7 +310,7 @@ dialog[open],
   dialog[open],
   [popover]:popover-open {
     opacity: 0;
-    translate: 0 calc(var(--flat-space) * -1);
+    translate: 0 calc(var(--vhtml-space) * -1);
   }
 }
 
@@ -336,8 +336,8 @@ dialog::backdrop {
 }
 
 [role="tab"][aria-selected="true"] {
-  color: var(--flat-accent);
-  box-shadow: inset 0 -2px 0 var(--flat-accent);
+  color: var(--vhtml-accent);
+  box-shadow: inset 0 -2px 0 var(--vhtml-accent);
 }
 
 [aria-current="page"] {

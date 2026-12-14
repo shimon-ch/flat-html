@@ -1,11 +1,11 @@
 {
-  "name": "@flat-html/vite",
+  "name": "@shimon-ch/vhtml-vite",
   "version": "0.0.0",
-  "description": "Vite plugin that expands flat-html templates and aggregates their assets at build time.",
+  "description": "Vite plugin that expands vhtml templates and aggregates their assets at build time.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shimon-ch/flat-html.git",
+    "url": "git+https://github.com/shimon-ch/vhtml.git",
     "directory": "packages/vite"
   },
   "files": [

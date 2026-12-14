@@ -6,7 +6,7 @@ export interface TemplateSource {
 
 /** `transform` に渡す解決関数とデータ。 */
 export interface TransformOptions {
-  /** 参照名（`flat-` 接頭辞を除いた名前）からテンプレートを探す。探索先の先頭優先は呼び出し側が実装する */
+  /** 参照名（`vhtml-` 接頭辞を除いた名前）からテンプレートを探す。探索先の先頭優先は呼び出し側が実装する */
   resolve(name: string): Promise<TemplateSource | null>;
   /** `<link rel="layout" href>` の `href` を、参照元ファイル `fromPath` からの相対パスとして解決する。省略時はレイアウトを使えない */
   resolveLayout?(href: string, fromPath?: string): Promise<TemplateSource | null>;

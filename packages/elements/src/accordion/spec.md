@@ -16,11 +16,11 @@
 
 なし。
 
-対応ブラウザだけが足す強化として、`@flat-html/css` の `base.css` が `::details-content` に `block-size` と `content-visibility` の遷移を当てており、開閉がアニメーションになる。未対応ブラウザでは即時に開閉するだけで、目的に差はない。`prefers-reduced-motion: reduce` では遷移を切る。
+対応ブラウザだけが足す強化として、`@shimon-ch/vhtml-css` の `base.css` が `::details-content` に `block-size` と `content-visibility` の遷移を当てており、開閉がアニメーションになる。未対応ブラウザでは即時に開閉するだけで、目的に差はない。`prefers-reduced-motion: reduce` では遷移を切る。
 
 ### 出力の根要素
 
-`<details data-flat="accordion">`。参照名 `flat-accordion` は出力に残らない。CSS や開発者ツールでは `details[data-flat="accordion"]` を足がかりにする。
+`<details data-vhtml="accordion">`。参照名 `vhtml-accordion` は出力に残らない。CSS や開発者ツールでは `details[data-vhtml="accordion"]` を足がかりにする。
 
 ## テンプレート
 
@@ -44,24 +44,24 @@
 ## 使い方
 
 ```html
-<flat-accordion name="faq" open>
+<vhtml-accordion name="faq" open>
   <h3 slot="summary">質問 1</h3>
   <p>答え 1</p>
-</flat-accordion>
-<flat-accordion name="faq">
+</vhtml-accordion>
+<vhtml-accordion name="faq">
   <h3 slot="summary">質問 2</h3>
   <p>答え 2</p>
-</flat-accordion>
+</vhtml-accordion>
 ```
 
 展開後:
 
 ```html
-<details name="faq" open data-flat="accordion">
+<details name="faq" open data-vhtml="accordion">
   <summary><h3>質問 1</h3></summary>
   <p>答え 1</p>
 </details>
-<details name="faq" data-flat="accordion">
+<details name="faq" data-vhtml="accordion">
   <summary><h3>質問 2</h3></summary>
   <p>答え 2</p>
 </details>

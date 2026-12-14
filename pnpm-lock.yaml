@@ -215,14 +215,14 @@ importers:
 
   apps/site:
     dependencies:
-      '@flat-html/css':
+      '@shimon-ch/vhtml-css':
         specifier: workspace:*
         version: link:../../packages/css
-      '@flat-html/elements':
+      '@shimon-ch/vhtml-elements':
         specifier: workspace:*
         version: link:../../packages/elements
     devDependencies:
-      '@flat-html/vite':
+      '@shimon-ch/vhtml-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       typescript:
@@ -246,11 +246,11 @@ importers:
 
   packages/elements:
     dependencies:
-      '@flat-html/css':
+      '@shimon-ch/vhtml-css':
         specifier: workspace:*
         version: link:../css
     devDependencies:
-      '@flat-html/vite':
+      '@shimon-ch/vhtml-vite':
         specifier: workspace:*
         version: link:../vite
       '@types/node':

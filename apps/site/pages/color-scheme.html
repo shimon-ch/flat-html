@@ -4,14 +4,14 @@
     <link rel="layout" href="/src/layouts/base.html" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>color-scheme — flat-html</title>
+    <title>color-scheme — vhtml</title>
     <meta
       name="description"
-      content="@flat-html/elements の明暗切り替え要素。JS なしで 3 状態を選べる"
+      content="@shimon-ch/vhtml-elements の明暗切り替え要素。JS なしで 3 状態を選べる"
     />
   </head>
   <body>
-    <flat-site-nav slot="nav" current="color-scheme" base="{{ base }}"></flat-site-nav>
+    <vhtml-site-nav slot="nav" current="color-scheme" base="{{ base }}"></vhtml-site-nav>
     <h1>color-scheme</h1>
     <p>
       ページの配色を「自動 / 明 / 暗」から選ぶ要素。選択の反映は
@@ -19,11 +19,11 @@
       は選択の保存と次のページへの引き継ぎだけを足す。
     </p>
 
-    <flat-color-scheme></flat-color-scheme>
+    <vhtml-color-scheme></vhtml-color-scheme>
 
     <p>
       「自動」は OS の設定に従う。下の見本はどれも
-      <code>@flat-html/css</code> のトークンだけで色が付いていて、<code>color-scheme</code>
+      <code>@shimon-ch/vhtml-css</code> のトークンだけで色が付いていて、<code>color-scheme</code>
       を切り替えると <code>light-dark()</code> がそのまま追従する。
     </p>
 
@@ -87,7 +87,7 @@
     </form>
 
     <h2>使い方</h2>
-    <pre><code>&lt;flat-color-scheme&gt;&lt;/flat-color-scheme&gt;</code></pre>
+    <pre><code>&lt;vhtml-color-scheme&gt;&lt;/vhtml-color-scheme&gt;</code></pre>
     <p>
       文言は <code>slot</code> で差し替える。1 ページに 1 つだけ置く（同じ
       <code>name</code> のラジオが 2 組になると、選択が片方にしか残らない）。

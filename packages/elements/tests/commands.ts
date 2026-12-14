@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { transform, type TemplateSource } from "@flat-html/vite";
+import { transform, type TemplateSource } from "@shimon-ch/vhtml-vite";
 import { transform as transformCss } from "lightningcss";
 import { minify } from "vite";
 import type { BrowserCommand } from "vite-plus/test/node";
@@ -24,7 +24,7 @@ async function resolve(name: string): Promise<TemplateSource | null> {
   }
 }
 
-/** 断片 HTML の `flat-*` 参照を `src/` のテンプレートで展開し、HTML 文字列を返す。 */
+/** 断片 HTML の `vhtml-*` 参照を `src/` のテンプレートで展開し、HTML 文字列を返す。 */
 const expand: BrowserCommand<[html: string], string> = async (_ctx, html) => {
   const result = await transform(html, { resolve, path: "test.html" });
   return result.html;

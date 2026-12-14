@@ -10,7 +10,7 @@ import {
   type Plugin,
 } from "vite";
 import { afterEach, expect, test } from "vite-plus/test";
-import { flatHtml, TemplateError } from "../src/index.ts";
+import { vhtml, TemplateError } from "../src/index.ts";
 
 /** `tempDir` で作ったディレクトリ。各テストの後に消す。 */
 const tempDirs: string[] = [];
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 /** 一時ディレクトリを作り、実パスを返す。テストの後に消す。 */
 async function tempDir(): Promise<string> {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "flat-html-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "vhtml-")));
   tempDirs.push(dir);
   return dir;
 }
@@ -68,7 +68,7 @@ test("transformIndexHtml は order: pre で、探索先の順にテンプレー�
   const root = await fixture();
   const logs: string[] = [];
   const logger = createLogger("silent");
-  const plugin = flatHtml({ roots: ["site/components", "lib"], data: { title: "T" } });
+  const plugin = vhtml({ roots: ["site/components", "lib"], data: { title: "T" } });
   await resolveConfig(
     {
       root,
@@ -88,17 +88,17 @@ test("transformIndexHtml は order: pre で、探索先の順にテンプレー�
   };
   const html =
     '<!doctype html><html><head><link rel="layout" href="base.html"><title>{{ title }}</title></head>' +
-    "<body><flat-card><flat-badge></flat-badge></flat-card></body></html>";
+    "<body><vhtml-card><vhtml-badge></vhtml-badge></vhtml-card></body></html>";
   const result = await hook.handler.call(pluginContext, html, ctx);
 
   expect(result).toBe(
     "<!DOCTYPE html><html><head><title>T</title></head>" +
-      '<body><article data-flat="card"><span data-flat="badge">site</span></article></body></html>',
+      '<body><article data-vhtml="card"><span data-vhtml="badge">site</span></article></body></html>',
   );
   const joined = logs.join("\n");
   expect(joined).toContain("layout base.html → site/base.html");
-  expect(joined).toContain("flat-card → lib/card.html");
-  expect(joined).toContain("flat-badge → site/components/badge/index.html");
+  expect(joined).toContain("vhtml-card → lib/card.html");
+  expect(joined).toContain("vhtml-badge → site/components/badge/index.html");
 });
 
 /** `transformPage` に渡す、変換の設定と入力。 */
@@ -118,7 +118,7 @@ interface PageRun {
 
 /** `run` の設定でプラグインの `transformIndexHtml` を呼び、変換した HTML を返す。 */
 async function transformPage(run: PageRun): Promise<string> {
-  const plugin = flatHtml({ roots: run.roots });
+  const plugin = vhtml({ roots: run.roots });
   await resolveConfig(
     {
       root: run.root,
@@ -140,7 +140,7 @@ async function transformPage(run: PageRun): Promise<string> {
 }
 
 /**
- * `fixture()` に `<flat-boxed>` を置いたページを、`command` の設定で変換する。`head` はページの `<head>` の中身。
+ * `fixture()` に `<vhtml-boxed>` を置いたページを、`command` の設定で変換する。`head` はページの `<head>` の中身。
  * `page` はページのファイルの、root からの相対パス。空文字なら root のディレクトリそのものを渡す
  * （開発サーバーの `server.transformIndexHtml('/', html)` が渡す `ctx.filename` と同じ）。
  */
@@ -155,15 +155,15 @@ async function transformBoxed(
     page: path.join(root, page),
     roots: ["site/components", "lib"],
     command,
-    html: `<!doctype html><html><head>${head}</head><body><flat-boxed></flat-boxed></body></html>`,
+    html: `<!doctype html><html><head>${head}</head><body><vhtml-boxed></vhtml-boxed></body></html>`,
   });
 }
 
-/** `transformBoxed` の既定のページの出力。`<flat-boxed>` の資産は root からの `/` で始まる URL になる。 */
+/** `transformBoxed` の既定のページの出力。`<vhtml-boxed>` の資産は root からの `/` で始まる URL になる。 */
 const boxedOutput =
   '<!DOCTYPE html><html><head><title>t</title><link rel="stylesheet" href="/site/components/boxed/index.css">' +
   '<link rel="stylesheet" href="/site.css"></head>' +
-  '<body><div data-flat="boxed">boxed</div></body></html>';
+  '<body><div data-vhtml="boxed">boxed</div></body></html>';
 
 test("root の中にあるテンプレートの隣の資産は、開発サーバーでもビルドでも root からの同じ / で始まる URL になり、/ で始まる URL は触られない", async () => {
   expect(await transformBoxed("serve")).toBe(boxedOutput);
@@ -228,9 +228,9 @@ test("テンプレートの資産の指定子が解決できなければ、テ�
   await writeFile(path.join(path.dirname(typo), "index.css"), "div { color: red }");
   await writeFile(
     missing,
-    '<div>missing</div>\n<div></div>\n<link rel="stylesheet" href="@flat-html-test/missing/index.css">',
+    '<div>missing</div>\n<div></div>\n<link rel="stylesheet" href="@vhtml-test/missing/index.css">',
   );
-  const plugin = flatHtml({ roots: ["site/components"] });
+  const plugin = vhtml({ roots: ["site/components"] });
   await resolveConfig(
     { root, configFile: false, plugins: [plugin], customLogger: createLogger("silent") },
     "build",
@@ -243,14 +243,14 @@ test("テンプレートの資産の指定子が解決できなければ、テ�
   const run = (name: string): ReturnType<ReturnType<typeof hookOf>["handler"]> =>
     hookOf(plugin).handler.call(
       pluginContext,
-      `<!doctype html><html><head></head><body><flat-${name}></flat-${name}></body></html>`,
+      `<!doctype html><html><head></head><body><vhtml-${name}></vhtml-${name}></body></html>`,
       ctx,
     );
   await expect(run("typo")).rejects.toBeInstanceOf(TemplateError);
   await expect(run("typo")).rejects.toThrow(`${typo}:2: 資産 ./indx.css が見つからない`);
   await expect(run("missing")).rejects.toBeInstanceOf(TemplateError);
   await expect(run("missing")).rejects.toThrow(
-    `${missing}:3: 資産 @flat-html-test/missing/index.css が見つからない`,
+    `${missing}:3: 資産 @vhtml-test/missing/index.css が見つからない`,
   );
 });
 
@@ -268,9 +268,9 @@ test("root の外にあるテンプレートの隣の資産は、開発サーバ
       page: path.join(dir, "site/index.html"),
       roots: ["../lib"],
       command,
-      html: "<!doctype html><html><head></head><body><flat-outer></flat-outer></body></html>",
+      html: "<!doctype html><html><head></head><body><vhtml-outer></vhtml-outer></body></html>",
     });
-  const body = '<body><div data-flat="outer">outer</div></body></html>';
+  const body = '<body><div data-vhtml="outer">outer</div></body></html>';
   expect(await run("serve")).toBe(
     '<!DOCTYPE html><html><head><link rel="stylesheet" ' +
       `href="/@fs${path.join(dir, "lib/outer/outer.css")}"></head>${body}`,
@@ -306,14 +306,14 @@ async function fixtureWith(name: string, template: string): Promise<string> {
   return root;
 }
 
-/** `fixtureWith` の root で、`site/index.html` の `<body>` に `<flat-<name>>` を置いて、ビルドの設定で変換する。 */
+/** `fixtureWith` の root で、`site/index.html` の `<body>` に `<vhtml-<name>>` を置いて、ビルドの設定で変換する。 */
 function transformIn(root: string, name: string, alias?: Record<string, string>): Promise<string> {
   return transformPage({
     root,
     page: path.join(root, "site/index.html"),
     roots: ["site/components"],
     command: "build",
-    html: `<!doctype html><html><head></head><body><flat-${name}></flat-${name}></body></html>`,
+    html: `<!doctype html><html><head></head><body><vhtml-${name}></vhtml-${name}></body></html>`,
     alias,
   });
 }
@@ -325,7 +325,7 @@ test("パッケージ名の指定子は Vite の解決器で解決され、expor
   );
   expect(await transformIn(root, "esm")).toBe(
     '<!DOCTYPE html><html><head><link rel="stylesheet" href="/node_modules/esm-only/dist/style.css"></head>' +
-      '<body><div data-flat="esm">esm</div></body></html>',
+      '<body><div data-vhtml="esm">esm</div></body></html>',
   );
 });
 
@@ -340,7 +340,7 @@ test("指定子の ? と # から後ろは外して実在するファイルを�
     '<!DOCTYPE html><html><head><link rel="stylesheet" href="/site/components/query/a.css?inline">' +
       '<link rel="preload" href="/site/components/query/font.woff2?v=1" as="font">' +
       '<link rel="stylesheet" href="/node_modules/esm-only/dist/style.css#x"></head>' +
-      '<body><div data-flat="query">q</div></body></html>',
+      '<body><div data-vhtml="query">q</div></body></html>',
   );
 });
 
@@ -359,7 +359,7 @@ test("# で始まる指定子は package.json の imports（Node のサブパス
   expect(await transformIn(root, "subpath")).toBe(
     '<!DOCTYPE html><html><head><link rel="stylesheet" href="/src/styles/theme.css">' +
       '<link rel="preload" href="/src/styles/theme.css?v=1" as="style"></head>' +
-      '<body><div data-flat="subpath">subpath</div></body></html>',
+      '<body><div data-vhtml="subpath">subpath</div></body></html>',
   );
 });
 
@@ -371,7 +371,7 @@ test("文字参照で書いた波括弧を含む資産の URL は、解決した
   await writeFile(path.join(root, "site/components/braces/{{x}}.css"), "p { color: red }");
   expect(await transformIn(root, "braces")).toBe(
     '<!DOCTYPE html><html><head><link rel="stylesheet" href="/site/components/braces/&#123;&#123;x&#125;&#125;.css"></head>' +
-      '<body><div data-flat="braces">braces</div></body></html>',
+      '<body><div data-vhtml="braces">braces</div></body></html>',
   );
 });
 
@@ -396,7 +396,7 @@ test("Vite の別名（resolve.alias）の指定子は、別名の先の実在�
   const alias = { "@lib": path.join(root, "lib") };
   expect(await transformIn(root, "aliased", alias)).toBe(
     '<!DOCTYPE html><html><head><link rel="stylesheet" href="/lib/theme.css"></head>' +
-      '<body><div data-flat="aliased">aliased</div></body></html>',
+      '<body><div data-vhtml="aliased">aliased</div></body></html>',
   );
 
   const missing = path.join(root, "site/components/missing-alias/index.html");
@@ -469,14 +469,14 @@ test("ビルドでは、root の中と外のテンプレートの資産 5 種が
   await writeFile(
     path.join(root, "index.html"),
     "<!doctype html><html><head><title>t</title></head>" +
-      "<body><flat-inner></flat-inner><flat-outer></flat-outer></body></html>",
+      "<body><vhtml-inner></vhtml-inner><vhtml-outer></vhtml-outer></body></html>",
   );
 
   const result = await build({
     root,
     configFile: false,
     logLevel: "silent",
-    plugins: [flatHtml({ roots: ["components", "../lib"] })],
+    plugins: [vhtml({ roots: ["components", "../lib"] })],
     // 小さい media 付きの stylesheet は data: URL に埋め込まれるので、ファイルとして出させる
     build: { write: false, assetsInlineLimit: 0 },
   });

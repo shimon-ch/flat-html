@@ -21,7 +21,7 @@ Invoker Commands に対応したブラウザでは、目的のすべて。利用
 - 閉じたときに、開いたボタンへフォーカスを戻すこと
 - ダイアログであることと、モーダルであることの支援技術への伝達
 
-`@flat-html/css` の `base.css` は `dialog:modal` と `dialog::backdrop` に `overscroll-behavior: contain` を当て、モーダルの間、ダイアログの上でも背景の上でもホイール操作が背後のページのスクロールへ連鎖しないようにしている。`overscroll-behavior` はスクロールコンテナにしか効かないので、`::backdrop` には `overflow: hidden` も当てて、スクロールコンテナにしている。
+`@shimon-ch/vhtml-css` の `base.css` は `dialog:modal` と `dialog::backdrop` に `overscroll-behavior: contain` を当て、モーダルの間、ダイアログの上でも背景の上でもホイール操作が背後のページのスクロールへ連鎖しないようにしている。`overscroll-behavior` はスクロールコンテナにしか効かないので、`::backdrop` には `overflow: hidden` も当てて、スクロールコンテナにしている。
 
 Invoker Commands に対応していないブラウザ（Chrome 134 以前、Firefox 143 以前、Safari 26.1 以前）では、開くボタンを押しても何も起きず、内容に到達できない。このコンポーネントは JS を持たないので、これを補わない。
 
@@ -36,7 +36,7 @@ Invoker Commands に対応していないブラウザ（Chrome 134 以前、Fire
 
 ### 出力の根要素
 
-`<dialog data-flat="dialog">`。参照名 `flat-dialog` は出力に残らない。CSS や開発者ツールでは `dialog[data-flat="dialog"]` を足がかりにする。開くボタンは利用者が書くもので、このコンポーネントの出力には含まれない。
+`<dialog data-vhtml="dialog">`。参照名 `vhtml-dialog` は出力に残らない。CSS や開発者ツールでは `dialog[data-vhtml="dialog"]` を足がかりにする。開くボタンは利用者が書くもので、このコンポーネントの出力には含まれない。
 
 ## テンプレート
 
@@ -62,7 +62,7 @@ Invoker Commands に対応していないブラウザ（Chrome 134 以前、Fire
 
 閉じるボタンは `<dialog>` の直下に置き、`<div>` や `<p>` で包まない。
 
-`base.css` は `button` を `display: inline-block` にし、`div` には規則を持たない。本文の最後の要素が `<p>` などなら、その `margin-block-end`（`--flat-space` の 2 倍）が本文と閉じるボタンの間を空け、閉じるボタンの下には `dialog` の `padding`（`--flat-space` の 3 倍）だけが残る。
+`base.css` は `button` を `display: inline-block` にし、`div` には規則を持たない。本文の最後の要素が `<p>` などなら、その `margin-block-end`（`--vhtml-space` の 2 倍）が本文と閉じるボタンの間を空け、閉じるボタンの下には `dialog` の `padding`（`--vhtml-space` の 3 倍）だけが残る。
 
 - `<div>` で包んでも、本文が要素である限り余白は変わらない。要素が 1 つ増えるだけになる
 - `<p>` で包むと、`<p>` の `margin-block-end` が `dialog` の `padding` に足され、下端の余白が `padding` より広くなる。ボタン 1 つだけの段落という意味の合わない構造にもなる
@@ -73,17 +73,17 @@ Invoker Commands に対応していないブラウザ（Chrome 134 以前、Fire
 
 ```html
 <button type="button" commandfor="notice" command="show-modal">お知らせを開く</button>
-<flat-dialog id="notice">
+<vhtml-dialog id="notice">
   <span slot="title">お知らせ</span>
   <p>11 月 3 日の 2 時から 4 時まで、保守のため停止する。</p>
-</flat-dialog>
+</vhtml-dialog>
 ```
 
 展開後:
 
 ```html
 <button type="button" commandfor="notice" command="show-modal">お知らせを開く</button>
-<dialog id="notice" aria-labelledby="notice-title" data-flat="dialog">
+<dialog id="notice" aria-labelledby="notice-title" data-vhtml="dialog">
   <h2 id="notice-title"><span>お知らせ</span></h2>
   <p>11 月 3 日の 2 時から 4 時まで、保守のため停止する。</p>
   <button type="button" commandfor="notice" command="close">閉じる</button>
@@ -93,17 +93,17 @@ Invoker Commands に対応していないブラウザ（Chrome 134 以前、Fire
 外側の押下でも閉じ、文言を差し替える場合:
 
 ```html
-<flat-dialog id="notice" closedby="any">
+<vhtml-dialog id="notice" closedby="any">
   <span slot="title">Notice</span>
   <p>Service will be down for maintenance.</p>
   <span slot="close">Close</span>
-</flat-dialog>
+</vhtml-dialog>
 ```
 
 展開後:
 
 ```html
-<dialog id="notice" aria-labelledby="notice-title" closedby="any" data-flat="dialog">
+<dialog id="notice" aria-labelledby="notice-title" closedby="any" data-vhtml="dialog">
   <h2 id="notice-title"><span>Notice</span></h2>
   <p>Service will be down for maintenance.</p>
   <button type="button" commandfor="notice" command="close"><span>Close</span></button>

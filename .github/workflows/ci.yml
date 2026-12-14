@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vp -C packages/vite pack
       - run: pnpm exec vp check
-      # playwright は @flat-html/elements の依存なので、その文脈で実行する
-      - run: pnpm --filter @flat-html/elements exec playwright install --with-deps chromium
+      # playwright は @shimon-ch/vhtml-elements の依存なので、その文脈で実行する
+      - run: pnpm --filter @shimon-ch/vhtml-elements exec playwright install --with-deps chromium
       - run: pnpm exec vp run -r test
       - run: pnpm exec vp -C apps/site build

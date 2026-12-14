@@ -16,8 +16,8 @@ test("<select> の中の <button> と <selectedcontent> は解析で落ちる", 
 });
 
 test("テンプレートの <select> の中に置いた <slot> は解析で落ち、差し込んだ <option> の行き先がない", async () => {
-  const html = await expand("<flat-picker><option>a</option></flat-picker>", {
+  const html = await expand("<vhtml-picker><option>a</option></vhtml-picker>", {
     picker: "<select><slot></slot></select>",
   });
-  expect(html).toBe('<select data-flat="picker"></select>');
+  expect(html).toBe('<select data-vhtml="picker"></select>');
 });
