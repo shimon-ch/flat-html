@@ -4,7 +4,8 @@ import { expand, headOf, layouts, lines, page, templates } from "./helpers.ts";
 
 test("{{ }} はテキストと属性値で使え、常に HTML エスケープされる", async () => {
   const html = await expand('<p title="{{ t }}">{{ t }}</p>', {}, { t: '<b>"&' });
-  expect(html).toBe('<p title="<b>&quot;&amp;">&lt;b&gt;"&amp;</p>');
+  // 属性値の < と > もエスケープされる。2025 年の HTML 仕様の変更に合わせ、parse5 8.1 から（entities 9）
+  expect(html).toBe('<p title="&lt;b&gt;&quot;&amp;">&lt;b&gt;"&amp;</p>');
 });
 
 test("プロパティ参照と null / undefined は空文字になる", async () => {

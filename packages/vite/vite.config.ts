@@ -4,7 +4,7 @@ export default defineConfig({
   pack: {
     deps: { resolveDepSubpath: true },
     dts: {
-      generator: "tsgo",
+      generator: "tsrs",
     },
     exports: true,
   },

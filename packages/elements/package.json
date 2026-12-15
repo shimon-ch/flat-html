@@ -32,7 +32,6 @@
     "@vitest/browser-playwright": "catalog:",
     "lightningcss": "catalog:",
     "playwright": "catalog:",
-    "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
