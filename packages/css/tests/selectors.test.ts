@@ -18,7 +18,7 @@ const preludes = (css: string) =>
 
 test("src に 4 ファイルが存在する", () => {
   expect(files).toEqual(
-    expect.arrayContaining(["flat.css", "tokens.css", "reset.css", "base.css"]),
+    expect.arrayContaining(["vhtml.css", "tokens.css", "reset.css", "base.css"]),
   );
 });
 
@@ -33,14 +33,14 @@ test.each(files)("%s に prefers-color-scheme がない", (name) => {
   expect(stripComments(read(name))).not.toContain("prefers-color-scheme");
 });
 
-test("flat.css が 4 層を正しい順序で宣言する", () => {
-  const css = stripComments(read("flat.css"));
+test("vhtml.css が 4 層を正しい順序で宣言する", () => {
+  const css = stripComments(read("vhtml.css"));
   expect(css).toMatch(/@layer\s+reset\s*,\s*base\s*,\s*components\s*,\s*site\s*;/);
   expect(css.indexOf("@layer")).toBeLessThan(css.indexOf("@import"));
 });
 
-test("tokens.css の --flat-* は 8 以上 14 以下", () => {
-  const names = new Set(stripComments(read("tokens.css")).match(/--flat-[a-z-]+(?=\s*:)/g));
+test("tokens.css の --vhtml-* は 8 以上 14 以下", () => {
+  const names = new Set(stripComments(read("tokens.css")).match(/--vhtml-[a-z-]+(?=\s*:)/g));
   expect(names.size).toBeGreaterThanOrEqual(8);
   expect(names.size).toBeLessThanOrEqual(14);
 });

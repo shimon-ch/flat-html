@@ -1,11 +1,11 @@
 {
-  "name": "@flat-html/css",
+  "name": "@shimon-ch/vhtml-css",
   "version": "0.0.0",
   "description": "Class-less CSS. Correct HTML gets styled as-is.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shimon-ch/flat-html.git",
+    "url": "git+https://github.com/shimon-ch/vhtml.git",
     "directory": "packages/css"
   },
   "files": [
@@ -13,7 +13,7 @@
   ],
   "type": "module",
   "exports": {
-    ".": "./src/flat.css",
+    ".": "./src/vhtml.css",
     "./*": "./src/*"
   },
   "publishConfig": {

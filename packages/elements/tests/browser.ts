@@ -3,13 +3,13 @@ import type { AssetSize } from "./commands.ts";
 
 /**
  * ブラウザ側のテストで使う共有の補助。elements は css に依存する（design.md の層構造）ので、
- * 描画は常に `@flat-html/css` を当てた状態で行う。
- * `@flat-html/css` の主エントリは `flat.css` そのものだが、拡張子のない指定子には型宣言（`vite/client` の `*.css`）が
+ * 描画は常に `@shimon-ch/vhtml-css` を当てた状態で行う。
+ * `@shimon-ch/vhtml-css` の主エントリは `vhtml.css` そのものだが、拡張子のない指定子には型宣言（`vite/client` の `*.css`）が
  * 当たらないため、`exports` の `./*` 経由でファイル名まで書く。
  */
-import "@flat-html/css/flat.css";
+import "@shimon-ch/vhtml-css/vhtml.css";
 
-/** 断片 HTML の `flat-*` 参照を Node 側で展開し、HTML 文字列を返す。 */
+/** 断片 HTML の `vhtml-*` 参照を Node 側で展開し、HTML 文字列を返す。 */
 export function expand(html: string): Promise<string> {
   return commands.expand(html);
 }

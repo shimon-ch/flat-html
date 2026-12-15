@@ -1,13 +1,13 @@
-# flat-html
+# vhtml
 
-素朴な HTML 部品群のモノレポ。見本サイトは https://shimon-ch.github.io/flat-html/ 。npm にはまだ公開していない（ADR-0027）。
+素朴な HTML 部品群のモノレポ。見本サイトは https://shimon-ch.github.io/vhtml/ 。npm にはまだ公開していない（ADR-0027）。
 
 | パッケージ | 役割 |
 |---|---|
-| `@flat-html/vite` | HTML の解析から変換までを担う Vite プラグイン。展開と集約だけを行う |
-| `@flat-html/css` | class なしで使える CSS |
-| `@flat-html/elements` | ネイティブ優先のコンポーネント |
-| `@flat-html/motion` | アニメーション。枠だけ予約 |
+| `@shimon-ch/vhtml-vite` | HTML の解析から変換までを担う Vite プラグイン。展開と集約だけを行う |
+| `@shimon-ch/vhtml-css` | class なしで使える CSS |
+| `@shimon-ch/vhtml-elements` | ネイティブ優先のコンポーネント |
+| `@shimon-ch/vhtml-motion` | アニメーション。枠だけ予約 |
 | `apps/site` | 見本サイト。GitHub Pages に出す。公開パッケージではない |
 
 ## 根底にある問い

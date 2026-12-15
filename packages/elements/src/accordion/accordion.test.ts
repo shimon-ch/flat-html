@@ -3,14 +3,14 @@ import { userEvent } from "vite-plus/test/browser";
 import { assetBytes, expand, layoutShiftOf, render, squash } from "../../tests/browser.ts";
 
 const faq = `
-<flat-accordion name="faq" open>
+<vhtml-accordion name="faq" open>
   <h3 slot="summary">質問 1</h3>
   <p>答え 1</p>
-</flat-accordion>
-<flat-accordion name="faq">
+</vhtml-accordion>
+<vhtml-accordion name="faq">
   <h3 slot="summary">質問 2</h3>
   <p>答え 2</p>
-</flat-accordion>`;
+</vhtml-accordion>`;
 
 function items(): HTMLDetailsElement[] {
   return [...document.querySelectorAll("details")];
@@ -28,15 +28,15 @@ beforeEach(() => {
 });
 
 describe("構造", () => {
-  test("出力の根は <details data-flat=accordion> で、参照名 flat-accordion は残らない", async () => {
+  test("出力の根は <details data-vhtml=accordion> で、参照名 vhtml-accordion は残らない", async () => {
     const html = await expand(faq);
     expect(squash(html)).toBe(
-      '<details name="faq" open="" data-flat="accordion"><summary><h3>質問 1</h3></summary><p>答え 1</p></details>' +
-        '<details name="faq" data-flat="accordion"><summary><h3>質問 2</h3></summary><p>答え 2</p></details>',
+      '<details name="faq" open="" data-vhtml="accordion"><summary><h3>質問 1</h3></summary><p>答え 1</p></details>' +
+        '<details name="faq" data-vhtml="accordion"><summary><h3>質問 2</h3></summary><p>答え 2</p></details>',
     );
     render(html);
-    expect(document.querySelector("flat-accordion")).toBeNull();
-    expect(items().map((d) => d.dataset["flat"])).toEqual(["accordion", "accordion"]);
+    expect(document.querySelector("vhtml-accordion")).toBeNull();
+    expect(items().map((d) => d.dataset["vhtml"])).toEqual(["accordion", "accordion"]);
   });
 
   test("name と open はテンプレートが使わないので <details> へ透過する", async () => {

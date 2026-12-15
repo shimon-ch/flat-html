@@ -5,7 +5,7 @@ import { headOf, layouts, lines, page, squash, templates } from "./helpers.ts";
 const base =
   '<!doctype html><html lang="en" class="base"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
   '<title>Base</title><link rel="stylesheet" href="/base.css"></head>' +
-  '<body class="layout" data-theme="light"><flat-nav></flat-nav><main><slot></slot></main><footer><slot name="footer">default footer</slot></footer></body></html>';
+  '<body class="layout" data-theme="light"><vhtml-nav></vhtml-nav><main><slot></slot></main><footer><slot name="footer">default footer</slot></footer></body></html>';
 
 const pageHtml =
   '<!doctype html><html lang="ja" class="page"><head><link rel="layout" href="base.html"><meta charset="utf-8">' +
@@ -22,7 +22,7 @@ test("ページはレイアウトへ合流する: head の合流、slot への�
       '<!doctype html><html lang="ja" class="base page"><head>' +
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page</title>' +
         '<meta name="description" content="d"><link rel="stylesheet" href="/base.css"></head>' +
-        '<body class="layout article" data-theme="light"><nav data-flat="nav">nav</nav><main><h1>Hello</h1></main><footer><p>custom footer</p></footer></body></html>',
+        '<body class="layout article" data-theme="light"><nav data-vhtml="nav">nav</nav><main><h1>Hello</h1></main><footer><p>custom footer</p></footer></body></html>',
     ),
   );
   expect(result.layouts).toEqual([{ href: "base.html", path: "layouts/base.html" }]);
@@ -389,14 +389,14 @@ test("レイアウトの <template if> の中の参照に差し込む <title> �
     {
       resolveLayout: layouts({
         "base.html":
-          '<!doctype html><html><head><template if="true"><flat-seo><title>Layout</title></flat-seo></template>' +
+          '<!doctype html><html><head><template if="true"><vhtml-seo><title>Layout</title></vhtml-seo></template>' +
           "</head><body><slot></slot></body></html>",
       }),
       resolve: templates({ seo: '<meta name="description" content="d">' }),
     },
   );
   expect(headOf(result.html)).toBe(
-    '<head><meta name="description" content="d" data-flat="seo"><title>Page</title></head>',
+    '<head><meta name="description" content="d" data-vhtml="seo"><title>Page</title></head>',
   );
 });
 
@@ -590,7 +590,7 @@ test("レイアウトに書いた解決できない参照は、レイアウト�
     "<body>",
     "<main>",
     "<slot></slot>",
-    "<flat-nope></flat-nope>",
+    "<vhtml-nope></vhtml-nope>",
     "</main>",
     "</body>",
     "</html>",
@@ -598,7 +598,7 @@ test("レイアウトに書いた解決できない参照は、レイアウト�
   const result = page(plainPage, { resolveLayout: layouts({ "base.html": base }) });
   await expect(result).rejects.toBeInstanceOf(TemplateError);
   await expect(result).rejects.toThrow(
-    "layouts/base.html:7: <flat-nope> のテンプレートが見つからない",
+    "layouts/base.html:7: <vhtml-nope> のテンプレートが見つからない",
   );
 });
 
@@ -642,7 +642,7 @@ test("レイアウトへ合流したページの式と参照のエラーは、�
   );
   for (const [body, message] of [
     ["<p>{{ a + b }}</p>", "許可しない記号「+」"],
-    ["<flat-nope></flat-nope>", "<flat-nope> のテンプレートが見つからない"],
+    ["<vhtml-nope></vhtml-nope>", "<vhtml-nope> のテンプレートが見つからない"],
   ]) {
     const result = page(
       lines(
@@ -663,12 +663,12 @@ test("レイアウトへ合流したページの式と参照のエラーは、�
 
 test("レイアウトから参照したテンプレートに書いたエラーは、テンプレートのパスと行で報告する", async () => {
   const base =
-    "<!doctype html><html><head></head><body><flat-x></flat-x><slot></slot></body></html>";
+    "<!doctype html><html><head></head><body><vhtml-x></vhtml-x><slot></slot></body></html>";
   for (const [template, expected] of [
     ["<p>\n{{ a + b }}</p>", "templates/x.html:2: 許可しない記号「+」"],
     [
-      "<p>\n\n<flat-nope></flat-nope></p>",
-      "templates/x.html:3: <flat-nope> のテンプレートが見つからない",
+      "<p>\n\n<vhtml-nope></vhtml-nope></p>",
+      "templates/x.html:3: <vhtml-nope> のテンプレートが見つからない",
     ],
   ]) {
     const result = page(plainPage, {

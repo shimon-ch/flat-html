@@ -61,7 +61,7 @@ function createContext(
 const HTML_START_TAG = /<html/i;
 
 /**
- * HTML 文字列の `flat-*` 参照を展開し、資産を `<head>` へ集約して返す。Vite には依存しない。
+ * HTML 文字列の `vhtml-*` 参照を展開し、資産を `<head>` へ集約して返す。Vite には依存しない。
  * `<html>` を持つ入力はページとして扱い、レイアウトの合流と集約を行う。持たない入力は断片として展開だけ行う。
  * テンプレートとレイアウトに書かれた資産の URL は `resolveAsset` に委ねる。入力 HTML 自身に書かれた URL は触らない。
  * 同じファイルの同じ指定子の解決は、1 回の変換の中で 1 回だけ `resolveAsset` に頼む。

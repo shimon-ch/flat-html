@@ -26,11 +26,11 @@
 
 なし。
 
-対応ブラウザだけが足す強化として、`@flat-html/css` の `base.css` が `[popover]` に `opacity` と `translate` の遷移を当てており、開閉がアニメーションになる。未対応ブラウザでは即時に開閉するだけで、目的に差はない。`prefers-reduced-motion: reduce` では遷移を切る。
+対応ブラウザだけが足す強化として、`@shimon-ch/vhtml-css` の `base.css` が `[popover]` に `opacity` と `translate` の遷移を当てており、開閉がアニメーションになる。未対応ブラウザでは即時に開閉するだけで、目的に差はない。`prefers-reduced-motion: reduce` では遷移を切る。
 
 ### 出力の根要素
 
-`<div popover data-flat="popover">`。参照名 `flat-popover` は出力に残らない。開くボタンはテンプレートの外で利用者が書くので、出力の根要素に含まれない。CSS や開発者ツールでは `div[data-flat="popover"]` を足がかりにする。
+`<div popover data-vhtml="popover">`。参照名 `vhtml-popover` は出力に残らない。開くボタンはテンプレートの外で利用者が書くので、出力の根要素に含まれない。CSS や開発者ツールでは `div[data-vhtml="popover"]` を足がかりにする。
 
 ## テンプレート
 
@@ -77,16 +77,16 @@ Invoker Commands でも同じに動く:
 
 ```html
 <button type="button" popovertarget="tip">ヒント</button>
-<flat-popover id="tip">
+<vhtml-popover id="tip">
   <p>補足の内容</p>
-</flat-popover>
+</vhtml-popover>
 ```
 
 展開後:
 
 ```html
 <button type="button" popovertarget="tip">ヒント</button>
-<div popover id="tip" data-flat="popover">
+<div popover id="tip" data-vhtml="popover">
   <p>補足の内容</p>
 </div>
 ```
@@ -94,12 +94,12 @@ Invoker Commands でも同じに動く:
 開き方を変える場合:
 
 ```html
-<flat-popover id="note" popover="manual">
+<vhtml-popover id="note" popover="manual">
   <p>補足の内容</p>
-</flat-popover>
+</vhtml-popover>
 ```
 
-展開後は `<div popover="manual" id="note" data-flat="popover">` になる。
+展開後は `<div popover="manual" id="note" data-vhtml="popover">` になる。
 
 ## APG との対応
 

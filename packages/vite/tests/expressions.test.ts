@@ -4,7 +4,8 @@ import { expand, headOf, layouts, lines, page, templates } from "./helpers.ts";
 
 test("{{ }} はテキストと属性値で使え、常に HTML エスケープされる", async () => {
   const html = await expand('<p title="{{ t }}">{{ t }}</p>', {}, { t: '<b>"&' });
-  expect(html).toBe('<p title="<b>&quot;&amp;">&lt;b&gt;"&amp;</p>');
+  // 属性値の < と > もエスケープされる。2025 年の HTML 仕様の変更に合わせ、parse5 8.1 から（entities 9）
+  expect(html).toBe('<p title="&lt;b&gt;&quot;&amp;">&lt;b&gt;"&amp;</p>');
 });
 
 test("プロパティ参照と null / undefined は空文字になる", async () => {
@@ -87,7 +88,7 @@ test("<head> の <template if> の中の参照が空白だけを出すとき、�
       "<html>",
       "  <head>",
       "    <title>t</title>",
-      '    <template if="dev"><flat-empty></flat-empty></template>',
+      '    <template if="dev"><vhtml-empty></vhtml-empty></template>',
       "  </head>",
       "  <body></body>",
       "</html>",
@@ -102,7 +103,7 @@ test("<head> の <template if> の中の参照が空白だけを出すとき、�
 
 test("<body> では、参照が空白だけを出しても、その空白を残す", async () => {
   const result = await page(
-    "<!doctype html><html><head></head><body><p>a</p><flat-empty></flat-empty><p>b</p></body></html>",
+    "<!doctype html><html><head></head><body><p>a</p><vhtml-empty></vhtml-empty><p>b</p></body></html>",
     { resolve: templates({ empty: '<template if="show"><i>x</i></template>\n' }) },
   );
   expect(result.html).toBe(
@@ -119,26 +120,26 @@ test("関数呼び出し・算術・代入は構文エラーとしてパスと�
 });
 
 test("テンプレート内の構文エラーはテンプレートのパスを指す", async () => {
-  const promise = expand("<flat-x></flat-x>", { x: "<p>\n{{ a() }}</p>" });
+  const promise = expand("<vhtml-x></vhtml-x>", { x: "<p>\n{{ a() }}</p>" });
   await expect(promise).rejects.toThrow(/^templates\/x\.html:2: /);
 });
 
 test("コンポーネントからはページの data が見えず、自分の引数だけが見える", async () => {
   const html = await expand(
-    '<flat-x own="mine"></flat-x>',
+    '<vhtml-x own="mine"></vhtml-x>',
     { x: "<p>{{ own }}|{{ secret }}</p>" },
     { secret: "page" },
   );
-  expect(html).toBe('<p data-flat="x">mine|</p>');
+  expect(html).toBe('<p data-vhtml="x">mine|</p>');
 });
 
 test("ページの data は参照タグの属性を通じてコンポーネントへ渡せる", async () => {
   const html = await expand(
-    '<flat-x label="{{ title }}"></flat-x>',
+    '<vhtml-x label="{{ title }}"></vhtml-x>',
     { x: "<p>{{ label }}</p>" },
     { title: "T" },
   );
-  expect(html).toBe('<p data-flat="x">T</p>');
+  expect(html).toBe('<p data-vhtml="x">T</p>');
 });
 
 test("属性値全体が 1 つの {{ }} で null なら、属性ごと消える", async () => {
@@ -147,8 +148,10 @@ test("属性値全体が 1 つの {{ }} で null なら、属性ごと消える"
 });
 
 test("属性値全体が 1 つの {{ }} で undefined なら、属性ごと消える", async () => {
-  const missingArg = await expand("<flat-x></flat-x>", { x: '<img src="a.png" alt="{{ alt }}">' });
-  expect(missingArg).toBe('<img src="a.png" data-flat="x">');
+  const missingArg = await expand("<vhtml-x></vhtml-x>", {
+    x: '<img src="a.png" alt="{{ alt }}">',
+  });
+  expect(missingArg).toBe('<img src="a.png" data-vhtml="x">');
 
   const missingProperty = await expand('<p title="{{ a.missing }}">x</p>', {}, { a: {} });
   expect(missingProperty).toBe("<p>x</p>");
@@ -160,8 +163,10 @@ test("false は消えず、文字列 false になる", async () => {
 });
 
 test("空文字列の引数は消えず、空の属性になる", async () => {
-  const html = await expand('<flat-x alt=""></flat-x>', { x: '<img src="a.png" alt="{{ alt }}">' });
-  expect(html).toBe('<img src="a.png" alt="" data-flat="x">');
+  const html = await expand('<vhtml-x alt=""></vhtml-x>', {
+    x: '<img src="a.png" alt="{{ alt }}">',
+  });
+  expect(html).toBe('<img src="a.png" alt="" data-vhtml="x">');
 });
 
 test("値に他の文字が混ざる属性は消えず、null / undefined は空文字になる", async () => {
@@ -186,23 +191,23 @@ test("{{ }} の前後に空白がある属性は、null でも消えない", asy
 test("&& と || null で、条件に合うときだけ属性を出せる", async () => {
   const nav = "<a href=\"/\" aria-current=\"{{ current == 'home' && 'page' || null }}\">h</a>";
   const html = await expand(
-    '<flat-x current="home"></flat-x><flat-x current="css"></flat-x><flat-x></flat-x>',
+    '<vhtml-x current="home"></vhtml-x><vhtml-x current="css"></vhtml-x><vhtml-x></vhtml-x>',
     { x: nav },
   );
   expect(html).toBe(
-    '<a href="/" aria-current="page" data-flat="x">h</a>' +
-      '<a href="/" data-flat="x">h</a>' +
-      '<a href="/" data-flat="x">h</a>',
+    '<a href="/" aria-current="page" data-vhtml="x">h</a>' +
+      '<a href="/" data-vhtml="x">h</a>' +
+      '<a href="/" data-vhtml="x">h</a>',
   );
 });
 
 test("参照タグの属性も消え、コンポーネントからは引数がないのと同じに見える", async () => {
   const html = await expand(
-    '<flat-x label="{{ title }}" id="{{ id }}"></flat-x>',
+    '<vhtml-x label="{{ title }}" id="{{ id }}"></vhtml-x>',
     { x: '<p title="{{ label }}">x</p>' },
     { title: null },
   );
-  expect(html).toBe('<p data-flat="x">x</p>');
+  expect(html).toBe('<p data-vhtml="x">x</p>');
 });
 
 const nested = [
@@ -260,8 +265,8 @@ test("<style> の中の {{ }} は展開せず書かれたまま出す。<style> 
 test("中身に {{ を含むインラインスクリプトは、ページでもテンプレートでも失敗しない", async () => {
   const script = "<script>function f(){{let a=1}}</script>";
   expect(await expand(script, {})).toBe(script);
-  expect(await expand('<flat-x a="1"></flat-x>', { x: `<div>${script}</div>` })).toBe(
-    `<div a="1" data-flat="x">${script}</div>`,
+  expect(await expand('<vhtml-x a="1"></vhtml-x>', { x: `<div>${script}</div>` })).toBe(
+    `<div a="1" data-vhtml="x">${script}</div>`,
   );
 });
 
@@ -278,10 +283,10 @@ test("直列化でエスケープされない要素の中は展開しない。<t
 });
 
 test("<template if> で引数があるかは != undefined で調べる。値のない属性でも真になる", async () => {
-  const html = await expand("<flat-x open></flat-x><flat-x></flat-x>", {
+  const html = await expand("<vhtml-x open></vhtml-x><vhtml-x></vhtml-x>", {
     x: '<p><template if="open != undefined">open</template></p>',
   });
-  expect(html).toBe('<p data-flat="x">open</p><p data-flat="x"></p>');
+  expect(html).toBe('<p data-vhtml="x">open</p><p data-vhtml="x"></p>');
 });
 
 test("undefined はリテラルで、同名のデータや引数があってもそれを指さない", async () => {
@@ -292,10 +297,10 @@ test("undefined はリテラルで、同名のデータや引数があっても�
   );
   expect(fromData).toBe("");
 
-  const fromArg = await expand('<flat-x undefined="u"></flat-x>', {
+  const fromArg = await expand('<vhtml-x undefined="u"></vhtml-x>', {
     x: "<p>{{ open == undefined }}</p>",
   });
-  expect(fromArg).toBe('<p undefined="u" data-flat="x">true</p>');
+  expect(fromArg).toBe('<p undefined="u" data-vhtml="x">true</p>');
 });
 
 test("文字参照で書いた波括弧は {{ }} の区切りにならず、テキストと属性値に文字参照のまま出る", async () => {
@@ -340,9 +345,9 @@ test("テンプレートとレイアウトでも、文字参照の波括弧は�
   const body =
     '<p title="&#123;&#123; a &#125;&#125;">&#123;&#123; a &#125;&#125; {{ a }}</p>' +
     '<script>"&lbrace;&#123;"</script>';
-  const fromTemplate = await expand('<flat-x a="A"></flat-x>', { x: `<div>${body}</div>` });
+  const fromTemplate = await expand('<vhtml-x a="A"></vhtml-x>', { x: `<div>${body}</div>` });
   expect(fromTemplate).toBe(
-    '<div data-flat="x"><p title="&#123;&#123; a &#125;&#125;">&#123;&#123; a &#125;&#125; A</p>' +
+    '<div data-vhtml="x"><p title="&#123;&#123; a &#125;&#125;">&#123;&#123; a &#125;&#125; A</p>' +
       '<script>"&lbrace;&#123;"</script></div>',
   );
 
@@ -363,20 +368,20 @@ test("テンプレートとレイアウトでも、文字参照の波括弧は�
 });
 
 test("引数と式の中では、文字参照の波括弧はただの { と } として扱う", async () => {
-  const html = await expand('<flat-x open="&#123;"></flat-x>', {
+  const html = await expand('<vhtml-x open="&#123;"></vhtml-x>', {
     x: "<p><template if=\"open == '{'\">{{ '&#125;' == '}' }}</template></p>",
   });
-  expect(html).toBe('<p data-flat="x">true</p>');
+  expect(html).toBe('<p data-vhtml="x">true</p>');
 });
 
 test("ソースに非文字 U+FDD0 か U+FDD1 があれば、パスと行を添えて例外になる", async () => {
   const fromPage = expand("<p>\n\uFDD0</p>", {});
   await expect(fromPage).rejects.toBeInstanceOf(TemplateError);
   await expect(fromPage).rejects.toThrow(
-    "page.html:2: 非文字 U+FDD0 は flat-html が内部で使うので書けない",
+    "page.html:2: 非文字 U+FDD0 は vhtml が内部で使うので書けない",
   );
 
-  const fromTemplate = expand("<flat-x></flat-x>", { x: "<p></p>\n\n<p>\uFDD1</p>" });
+  const fromTemplate = expand("<vhtml-x></vhtml-x>", { x: "<p></p>\n\n<p>\uFDD1</p>" });
   await expect(fromTemplate).rejects.toThrow("templates/x.html:3: 非文字 U+FDD1");
 
   const fromLayout = page(

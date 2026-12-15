@@ -32,9 +32,9 @@ export interface ExpandContext {
   referenced: Map<string, ReadonlySet<string>>;
 }
 
-const PREFIX = "flat-";
+const PREFIX = "vhtml-";
 
-/** `flat-*` 要素の参照名。参照でなければ `undefined`。 */
+/** `vhtml-*` 要素の参照名。参照でなければ `undefined`。 */
 export function referenceName(el: Element): string | undefined {
   return el.tagName.startsWith(PREFIX) && el.tagName.length > PREFIX.length
     ? el.tagName.slice(PREFIX.length)
@@ -42,7 +42,7 @@ export function referenceName(el: Element): string | undefined {
 }
 
 /**
- * `root` 以下の `flat-*` 参照を 1 回の走査で展開する（ADR-0010）。
+ * `root` 以下の `vhtml-*` 参照を 1 回の走査で展開する（ADR-0010）。
  * 展開結果は再走査しない。`stack` にある名前（展開中のテンプレート自身とその祖先）は
  * Custom Element として残すため展開しない。素の `<template>` の中身は不活性のまま触らない。
  */
@@ -95,7 +95,7 @@ async function expandOne(
   const template = await ctx.resolve(name);
   if (!template) {
     throw new TemplateError(
-      `<flat-${name}> のテンプレートが見つからない`,
+      `<vhtml-${name}> のテンプレートが見つからない`,
       sourcePathOf(el, ctx.path),
       lineOf(el),
     );
@@ -119,7 +119,7 @@ async function expandOne(
       const existing = attr.name === "class" ? getAttr(root, "class") : undefined;
       setAttr(root, attr.name, existing ? `${existing} ${attr.value}` : attr.value);
     }
-    setAttr(root, "data-flat", name);
+    setAttr(root, "data-vhtml", name);
   }
   return childrenOf(fragment);
 }

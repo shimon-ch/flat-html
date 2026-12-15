@@ -8,9 +8,9 @@ const CSS_LIMIT = 512;
 const JS_LIMIT = 1024;
 
 /** localStorage の鍵。index.js と同じ値を、テスト側から独立に書いて突き合わせる */
-const KEY = "flat-color-scheme";
+const KEY = "vhtml-color-scheme";
 
-const usage = "<flat-color-scheme></flat-color-scheme>";
+const usage = "<vhtml-color-scheme></vhtml-color-scheme>";
 
 function radios(): HTMLInputElement[] {
   return [...document.querySelectorAll<HTMLInputElement>(`input[name="${KEY}"]`)];
@@ -58,26 +58,26 @@ afterEach(() => {
 });
 
 describe("構造", () => {
-  test("出力の根は <fieldset data-flat=color-scheme> で、参照名 flat-color-scheme は残らない", async () => {
+  test("出力の根は <fieldset data-vhtml=color-scheme> で、参照名 vhtml-color-scheme は残らない", async () => {
     const html = await expand(usage);
     expect(squash(html)).toBe(
       '<link rel="stylesheet" href="./index.css">' +
         '<script type="module" src="./index.js"></script>' +
-        '<fieldset data-flat="color-scheme"><legend>配色</legend>' +
-        '<label><input type="radio" name="flat-color-scheme" value="system" checked=""> 自動 </label>' +
-        '<label><input type="radio" name="flat-color-scheme" value="light"> 明 </label>' +
-        '<label><input type="radio" name="flat-color-scheme" value="dark"> 暗 </label>' +
+        '<fieldset data-vhtml="color-scheme"><legend>配色</legend>' +
+        '<label><input type="radio" name="vhtml-color-scheme" value="system" checked=""> 自動 </label>' +
+        '<label><input type="radio" name="vhtml-color-scheme" value="light"> 明 </label>' +
+        '<label><input type="radio" name="vhtml-color-scheme" value="dark"> 暗 </label>' +
         "</fieldset>",
     );
     render(html);
-    expect(document.querySelector("flat-color-scheme")).toBeNull();
-    expect(document.querySelector("fieldset")?.dataset["flat"]).toBe("color-scheme");
+    expect(document.querySelector("vhtml-color-scheme")).toBeNull();
+    expect(document.querySelector("fieldset")?.dataset["vhtml"]).toBe("color-scheme");
   });
 
-  test("資産の <link> と <script> は出力の根要素とみなされず data-flat が付かない", async () => {
+  test("資産の <link> と <script> は出力の根要素とみなされず data-vhtml が付かない", async () => {
     render(await expand(usage));
-    expect(document.querySelector("link")?.dataset["flat"]).toBeUndefined();
-    expect(document.querySelector("script")?.dataset["flat"]).toBeUndefined();
+    expect(document.querySelector("link")?.dataset["vhtml"]).toBeUndefined();
+    expect(document.querySelector("script")?.dataset["vhtml"]).toBeUndefined();
   });
 
   test("ラジオが 3 つあり、既定では system が選ばれている", async () => {

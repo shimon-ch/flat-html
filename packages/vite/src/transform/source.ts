@@ -88,7 +88,7 @@ function parseSource<T extends Document | DocumentFragment>(
   if (found) {
     const code = found[0].charCodeAt(0).toString(16).toUpperCase();
     throw new TemplateError(
-      `非文字 U+${code} は flat-html が内部で使うので書けない`,
+      `非文字 U+${code} は vhtml が内部で使うので書けない`,
       path,
       lineAtOffset(source, found.index),
     );

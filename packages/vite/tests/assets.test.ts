@@ -18,7 +18,7 @@ test("コンポーネントの資産は <head> の末尾へ移り、同じ URL �
   const result = await page(
     doc(
       "<title>t</title>",
-      '<flat-a></flat-a><flat-a></flat-a><script type="module" src="/page.js"></script>',
+      '<vhtml-a></vhtml-a><vhtml-a></vhtml-a><script type="module" src="/page.js"></script>',
     ),
     {
       resolve: templates({
@@ -34,7 +34,7 @@ test("コンポーネントの資産は <head> の末尾へ移り、同じ URL �
         '<title>t</title><link rel="stylesheet" href="/a.css"><link rel="modulepreload" href="/a.js">' +
           '<link rel="preload" href="/f.woff2" as="font"><script type="module" src="/a.js"></script>' +
           '<script type="module" src="/page.js"></script>',
-        '<div data-flat="a">a</div><div data-flat="a">a</div>',
+        '<div data-vhtml="a">a</div><div data-vhtml="a">a</div>',
       ),
     ),
   );
@@ -48,15 +48,15 @@ test("src のない <script type=module> やその他の <link> は動かさな�
 });
 
 test("断片の変換では <head> がないので集約せず、資産要素は根要素として扱わない", async () => {
-  const html = await expand('<flat-a id="x"></flat-a>', {
+  const html = await expand('<vhtml-a id="x"></vhtml-a>', {
     a: '<link rel="stylesheet" href="/a.css"><div>a</div>',
   });
-  expect(html).toBe('<link rel="stylesheet" href="/a.css"><div id="x" data-flat="a">a</div>');
+  expect(html).toBe('<link rel="stylesheet" href="/a.css"><div id="x" data-vhtml="a">a</div>');
 });
 
 test("テンプレートの資産は、そのテンプレートのパスを基準に解決される。/ 始まりとスキーム付きは触らない", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({
       a:
         '<link rel="stylesheet" href="./index.css">' +
@@ -81,7 +81,7 @@ test("テンプレートの資産は、そのテンプレートのパスを基�
           '<link rel="stylesheet" href="/root.css">' +
           '<link rel="stylesheet" href="https://example.com/x.css">' +
           '<script type="module" src="/fs/templates/index.js"></script>',
-        '<div data-flat="a">a</div>',
+        '<div data-vhtml="a">a</div>',
       ),
     ),
   );
@@ -112,7 +112,7 @@ test("レイアウトの資産は、レイアウトのパスを基準に解決�
 });
 
 test("別々のテンプレートが同じ資産を指すと、解決後の URL で 1 つにまとまる", async () => {
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a><flat-b></flat-b>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a><vhtml-b></vhtml-b>"), {
     resolve: templates({
       a: '<link rel="stylesheet" href="./index.css"><div>a</div>',
       b: '<link rel="stylesheet" href="@scope/pkg/index.css"><div>b</div>',
@@ -123,17 +123,17 @@ test("別々のテンプレートが同じ資産を指すと、解決後の URL 
     squash(
       doc(
         '<title>t</title><link rel="stylesheet" href="/shared.css">',
-        '<div data-flat="a">a</div><div data-flat="b">b</div>',
+        '<div data-vhtml="a">a</div><div data-vhtml="b">b</div>',
       ),
     ),
   );
 });
 
 test("resolveAsset を渡さなければ資産の URL は書き換わらない", async () => {
-  const html = await expand("<flat-a></flat-a>", {
+  const html = await expand("<vhtml-a></vhtml-a>", {
     a: '<link rel="stylesheet" href="./index.css"><div>a</div>',
   });
-  expect(html).toBe('<link rel="stylesheet" href="./index.css"><div data-flat="a">a</div>');
+  expect(html).toBe('<link rel="stylesheet" href="./index.css"><div data-vhtml="a">a</div>');
 });
 
 test("<body> から集約する資産は <head> の字下げで入り、<body> 側の空白は残る", async () => {
@@ -147,7 +147,7 @@ test("<body> から集約する資産は <head> の字下げで入り、<body> �
       "  <body>",
       "    <p>x</p>",
       '    <script type="module" src="/page.js"></script>',
-      "    <flat-a></flat-a>",
+      "    <vhtml-a></vhtml-a>",
       "  </body>",
       "</html>",
     ),
@@ -163,7 +163,7 @@ test("<body> から集約する資産は <head> の字下げで入り、<body> �
       "  <body>",
       "    <p>x</p>",
       "    ",
-      '    <div data-flat="a">a</div>',
+      '    <div data-vhtml="a">a</div>',
       "  ",
       "</body></html>",
     ),
@@ -195,12 +195,12 @@ test("<head> の中の重複を除くとき、空行を残さない", async () =
 });
 
 test("詰めて書かれた <head> への集約では空白を足さない", async () => {
-  const result = await page(doc("<title>t</title>", "<p>x</p><flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<p>x</p><vhtml-a></vhtml-a>"), {
     resolve: templates({ a: '<link rel="stylesheet" href="/a.css"><div>a</div>' }),
   });
   expect(result.html).toBe(
     '<!DOCTYPE html><html><head><title>t</title><link rel="stylesheet" href="/a.css"></head>' +
-      '<body><p>x</p><div data-flat="a">a</div></body></html>',
+      '<body><p>x</p><div data-vhtml="a">a</div></body></html>',
   );
 });
 
@@ -213,7 +213,7 @@ test("レイアウトの <head> の子が集約する資産だけで、それが
       '    <link rel="layout" href="base.html" />',
       "  </head>",
       "  <body>",
-      "    <flat-a></flat-a>",
+      "    <vhtml-a></vhtml-a>",
       "  </body>",
       "</html>",
     ),
@@ -244,7 +244,7 @@ test("レイアウトの <head> の子が集約する資産だけで、それが
 
 test("1 行で書いた <head> への集約では改行を足さない", async () => {
   const result = await page(
-    "<!doctype html><html><head> <title>t</title></head><body><flat-a></flat-a></body></html>",
+    "<!doctype html><html><head> <title>t</title></head><body><vhtml-a></vhtml-a></body></html>",
     { resolve: templates({ a: '<link rel="stylesheet" href="/a.css"><div>a</div>' }) },
   );
   expect(headOf(result.html)).toBe(
@@ -262,7 +262,7 @@ test("<head> がコメントで始まっても、集約した資産は <head> �
       "    <title>t</title>",
       "  </head>",
       "  <body>",
-      "    <flat-a></flat-a>",
+      "    <vhtml-a></vhtml-a>",
       "  </body>",
       "</html>",
     ),
@@ -287,7 +287,7 @@ test("<head> の唯一の子の <template if> が偽で消えても、集約し�
       "  <head>",
       '    <template if="x"><title>t</title></template>',
       "  </head>",
-      "  <body><flat-a></flat-a></body>",
+      "  <body><vhtml-a></vhtml-a></body>",
       "</html>",
     ),
     {
@@ -320,7 +320,7 @@ test("<template shadowrootmode> の中の資産は集約せず、影の木に残
 
 test("テンプレートの素の <template> の中の資産も <template if> の中の資産も、テンプレートの位置から URL を解決する", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", '<flat-a on="yes"></flat-a>'), {
+  const result = await page(doc("<title>t</title>", '<vhtml-a on="yes"></vhtml-a>'), {
     resolve: templates({
       a:
         '<div><template><link rel="stylesheet" href="./inert.css"></template>' +
@@ -336,7 +336,7 @@ test("テンプレートの素の <template> の中の資産も <template if> �
     squash(
       doc(
         '<title>t</title><link rel="stylesheet" href="/fs/templates/on.css">',
-        '<div data-flat="a"><template><link rel="stylesheet" href="/fs/templates/inert.css"></template></div>',
+        '<div data-vhtml="a"><template><link rel="stylesheet" href="/fs/templates/inert.css"></template></div>',
       ),
     ),
   );
@@ -344,7 +344,7 @@ test("テンプレートの素の <template> の中の資産も <template if> �
 
 test("テンプレートの <template shadowrootmode> の中の資産は、テンプレートの位置から URL を解決し、集約せずに影の木に残す", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", "<flat-card></flat-card>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-card></vhtml-card>"), {
     resolve: templates({
       card:
         '<x-card><template shadowrootmode="open"><link rel="stylesheet" href="./card.css">' +
@@ -357,7 +357,7 @@ test("テンプレートの <template shadowrootmode> の中の資産は、テ�
     squash(
       doc(
         "<title>t</title>",
-        '<x-card data-flat="card"><template shadowrootmode="open">' +
+        '<x-card data-vhtml="card"><template shadowrootmode="open">' +
           '<link rel="stylesheet" href="/fs/templates/card.css"><slot></slot></template></x-card>',
       ),
     ),
@@ -368,7 +368,7 @@ test("テンプレートの <template shadowrootmode> の中の資産は、テ�
 const unresolvable = (): Promise<string | null> => Promise.resolve(null);
 
 test("テンプレートのファイルの指定子が解決できなければ、テンプレートのパスと行を添えて例外になる", async () => {
-  const result = page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({
       a: lines("<div>a</div>", '<link rel="stylesheet" href="./indx.css">'),
     }),
@@ -403,7 +403,7 @@ test("レイアウトのファイルの指定子が解決できなければ、�
 });
 
 test("/ で始まる URL とスキーム付きの URL は解決を問わないので、解決できなくても例外にならない", async () => {
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({
       a:
         '<link rel="stylesheet" href="/root.css">' +
@@ -416,7 +416,7 @@ test("/ で始まる URL とスキーム付きの URL は解決を問わない�
       doc(
         '<title>t</title><link rel="stylesheet" href="/root.css">' +
           '<link rel="stylesheet" href="https://example.com/x.css">',
-        '<div data-flat="a">a</div>',
+        '<div data-vhtml="a">a</div>',
       ),
     ),
   );
@@ -426,7 +426,7 @@ test("{{ }} を含む資産の URL は解決せず、式の評価の後の URL �
   const fromLayout = await page(
     '<!doctype html><html><head><link rel="layout" href="base.html"></head><body><p>x</p></body></html>',
     {
-      data: { base: "/flat-html/" },
+      data: { base: "/vhtml/" },
       resolveLayout: layouts({
         "base.html":
           '<!doctype html><html><head><link rel="stylesheet" href="{{ base }}theme.css"></head>' +
@@ -436,23 +436,29 @@ test("{{ }} を含む資産の URL は解決せず、式の評価の後の URL �
     },
   );
   expect(headOf(fromLayout.html)).toBe(
-    '<head><link rel="stylesheet" href="/flat-html/theme.css"></head>',
+    '<head><link rel="stylesheet" href="/vhtml/theme.css"></head>',
   );
 
-  const fromTemplate = await page(doc("<title>t</title>", '<flat-x theme="/dark.css"></flat-x>'), {
-    resolve: templates({ x: '<link rel="stylesheet" href="{{ theme }}"><div>x</div>' }),
-    resolveAsset: unresolvable,
-  });
+  const fromTemplate = await page(
+    doc("<title>t</title>", '<vhtml-x theme="/dark.css"></vhtml-x>'),
+    {
+      resolve: templates({ x: '<link rel="stylesheet" href="{{ theme }}"><div>x</div>' }),
+      resolveAsset: unresolvable,
+    },
+  );
   expect(squash(fromTemplate.html)).toBe(
     squash(
-      doc('<title>t</title><link rel="stylesheet" href="/dark.css">', '<div data-flat="x">x</div>'),
+      doc(
+        '<title>t</title><link rel="stylesheet" href="/dark.css">',
+        '<div data-vhtml="x">x</div>',
+      ),
     ),
   );
 });
 
 test("資産の指定子に文字参照で書いた波括弧は、{ と } として解決に渡り、解決した URL では文字参照で出る", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({ a: '<link rel="stylesheet" href="./&#123;a&#125;.css"><div>a</div>' }),
     resolveAsset,
   });
@@ -462,7 +468,7 @@ test("資産の指定子に文字参照で書いた波括弧は、{ と } とし
 
 test("ページに文字参照で書いた /&#123;a&#125;.css と、テンプレートの資産を解決した /{a}.css は、同じ URL として 1 つにまとまる", async () => {
   const result = await page(
-    doc('<title>t</title><link rel="stylesheet" href="/&#123;a&#125;.css">', "<flat-a></flat-a>"),
+    doc('<title>t</title><link rel="stylesheet" href="/&#123;a&#125;.css">', "<vhtml-a></vhtml-a>"),
     {
       resolve: templates({ a: '<link rel="stylesheet" href="./&#123;a&#125;.css"><div>a</div>' }),
       resolveAsset: () => Promise.resolve("/{a}.css"),
@@ -474,7 +480,7 @@ test("ページに文字参照で書いた /&#123;a&#125;.css と、テンプレ
 
 test("ページに書いた /a{b}.css と、テンプレートの ./a{b}.css を解決した /a{b}.css は、同じ URL として 1 つにまとまる", async () => {
   const result = await page(
-    doc('<title>t</title><link rel="stylesheet" href="/a{b}.css">', "<flat-a></flat-a>"),
+    doc('<title>t</title><link rel="stylesheet" href="/a{b}.css">', "<vhtml-a></vhtml-a>"),
     {
       resolve: templates({ a: '<link rel="stylesheet" href="./a{b}.css"><div>a</div>' }),
       resolveAsset: () => Promise.resolve("/a{b}.css"),
@@ -482,7 +488,10 @@ test("ページに書いた /a{b}.css と、テンプレートの ./a{b}.css を
   );
   expect(squash(result.html)).toBe(
     squash(
-      doc('<title>t</title><link rel="stylesheet" href="/a{b}.css">', '<div data-flat="a">a</div>'),
+      doc(
+        '<title>t</title><link rel="stylesheet" href="/a{b}.css">',
+        '<div data-vhtml="a">a</div>',
+      ),
     ),
   );
 });
@@ -493,7 +502,7 @@ test("resolveAsset が返した URL に ? から後ろがあれば、書かれ�
     "./b.css": "/b.css?v=1#r",
     "./c.css": "/c.css?v=1#r",
   };
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({
       a:
         '<link rel="stylesheet" href="./a.css?inline">' +
@@ -511,7 +520,7 @@ test("resolveAsset が返した URL に ? から後ろがあれば、書かれ�
 
 test("resolveAsset にはパスの部分だけが渡り、? から後ろは書かれたまま付け直される。文字参照の波括弧は区切りにならない", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", '<flat-a v="1"></flat-a>'), {
+  const result = await page(doc("<title>t</title>", '<vhtml-a v="1"></vhtml-a>'), {
     resolve: templates({
       a: '<link rel="stylesheet" href="./a.css?v={{ v }}#&#123;&#123;v&#125;&#125;"><div>a</div>',
     }),
@@ -535,7 +544,7 @@ test("<template html> の値から生まれた <template if> の中の資産は�
 
 test("パスの部分に {{ を含まない資産は、? から後ろに {{ }} があっても解決し、評価の後に値が付く", async () => {
   const { calls, resolveAsset } = assetResolver();
-  const result = await page(doc("<title>t</title>", '<flat-a version="1" name="x"></flat-a>'), {
+  const result = await page(doc("<title>t</title>", '<vhtml-a version="1" name="x"></vhtml-a>'), {
     resolve: templates({
       a:
         '<link rel="stylesheet" href="./card.css?v={{ version }}">' +
@@ -551,19 +560,19 @@ test("パスの部分に {{ を含まない資産は、? から後ろに {{ }} �
 });
 
 test("<template html> の中身の資産は描画で捨てられるので解決せず、解決できなくても例外にならない", async () => {
-  const result = await page(doc("<title>t</title>", '<flat-a r="<b>r</b>"></flat-a>'), {
+  const result = await page(doc("<title>t</title>", '<vhtml-a r="<b>r</b>"></vhtml-a>'), {
     resolve: templates({
       a: '<div><template html="r"><link rel="stylesheet" href="./fallback.css"></template></div>',
     }),
     resolveAsset: unresolvable,
   });
   expect(squash(result.html)).toBe(
-    squash(doc("<title>t</title>", '<div data-flat="a"><b>r</b></div>')),
+    squash(doc("<title>t</title>", '<div data-vhtml="a"><b>r</b></div>')),
   );
 });
 
 test("resolveAsset が投げた例外は、その文言を理由として添え、資産を書いたファイルと行の TemplateError になる", async () => {
-  const result = page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({
       a: lines("<div>a</div>", '<link rel="stylesheet" href="pkg/dist/x.css">'),
     }),
@@ -583,7 +592,7 @@ test("resolveAsset が Error でない値を投げたら、JSON で表せれば�
     [undefined, "undefined"],
   ];
   for (const [thrown, reason] of cases) {
-    const result = page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+    const result = page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
       resolve: templates({
         a: lines("<div>a</div>", '<link rel="stylesheet" href="pkg/x.css">'),
       }),
@@ -598,7 +607,7 @@ test("resolveAsset が Error でない値を投げたら、JSON で表せれば�
 
 test("resolveAsset が TemplateError を投げたら、パスと行を重ねず、そのまま投げる", async () => {
   const error = new TemplateError("x.css が壊れている", "styles/x.css", 3);
-  const result = page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({ a: lines("<div>a</div>", '<link rel="stylesheet" href="./x.css">') }),
     resolveAsset: () => Promise.reject(error),
   });
@@ -610,7 +619,7 @@ test("素の <template> の中の <template html> は描画されず中身が残
   const { calls, resolveAsset } = assetResolver();
   const inner = (href: string): string =>
     `<div><template><template html="x"><link rel="stylesheet" href="${href}"></template></template></div>`;
-  const result = await page(doc("<title>t</title>", "<flat-a></flat-a>"), {
+  const result = await page(doc("<title>t</title>", "<vhtml-a></vhtml-a>"), {
     resolve: templates({ a: inner("./inner.css") }),
     resolveAsset,
   });
@@ -619,7 +628,7 @@ test("素の <template> の中の <template html> は描画されず中身が残
     squash(
       doc(
         "<title>t</title>",
-        inner("/fs/templates/inner.css").replace("<div>", '<div data-flat="a">'),
+        inner("/fs/templates/inner.css").replace("<div>", '<div data-vhtml="a">'),
       ),
     ),
   );
@@ -629,7 +638,7 @@ test("1 回の変換の中では、同じファイルの同じ指定子を 1 回
   const { calls, resolveAsset } = assetResolver();
   await page(
     '<!doctype html><html><head><link rel="layout" href="base.html"></head>' +
-      "<body><flat-a></flat-a><flat-a></flat-a><flat-b></flat-b></body></html>",
+      "<body><vhtml-a></vhtml-a><vhtml-a></vhtml-a><vhtml-b></vhtml-b></body></html>",
     {
       resolveLayout: layouts({
         "base.html":

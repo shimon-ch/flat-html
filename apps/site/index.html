@@ -4,12 +4,12 @@
     <link rel="layout" href="/src/layouts/base.html" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>flat-html — 素朴な HTML 部品群</title>
+    <title>vhtml — 素朴な HTML 部品群</title>
     <meta name="description" content="標準が持つものを使い、必要が出るまで足さない HTML 部品群" />
   </head>
   <body>
-    <flat-site-nav slot="nav" current="home" base="{{ base }}"></flat-site-nav>
-    <h1>flat-html</h1>
+    <vhtml-site-nav slot="nav" current="home" base="{{ base }}"></vhtml-site-nav>
+    <h1>vhtml</h1>
     <p>
       素朴な HTML 部品群のモノレポ。ブラウザが既に持つ要素と CSS
       で済むものは、そのまま使う。足りないものだけを、足りない分だけ足す。
@@ -39,19 +39,19 @@
       </thead>
       <tbody>
         <tr>
-          <td><code>@flat-html/vite</code></td>
+          <td><code>@shimon-ch/vhtml-vite</code></td>
           <td>HTML の解析から変換までを担う Vite プラグイン。展開と集約だけを行う</td>
         </tr>
         <tr>
-          <td><code>@flat-html/css</code></td>
+          <td><code>@shimon-ch/vhtml-css</code></td>
           <td>class なしで使える CSS</td>
         </tr>
         <tr>
-          <td><code>@flat-html/elements</code></td>
+          <td><code>@shimon-ch/vhtml-elements</code></td>
           <td>ネイティブ優先のコンポーネント</td>
         </tr>
         <tr>
-          <td><code>@flat-html/motion</code></td>
+          <td><code>@shimon-ch/vhtml-motion</code></td>
           <td>アニメーション。枠だけ予約</td>
         </tr>
       </tbody>

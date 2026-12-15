@@ -4,15 +4,15 @@
     <link rel="layout" href="/src/layouts/base.html" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CSS — flat-html</title>
-    <meta name="description" content="@flat-html/css の見本。class を 1 つも書かずに整う" />
+    <title>CSS — vhtml</title>
+    <meta name="description" content="@shimon-ch/vhtml-css の見本。class を 1 つも書かずに整う" />
   </head>
   <body>
-    <flat-site-nav slot="nav" current="css" base="{{ base }}"></flat-site-nav>
-    <h1>@flat-html/css</h1>
+    <vhtml-site-nav slot="nav" current="css" base="{{ base }}"></vhtml-site-nav>
+    <h1>@shimon-ch/vhtml-css</h1>
     <p>
       このページの HTML には <code>class</code> 属性が 1 つもない。正しい要素を正しく書けば、
-      <code>@flat-html/css</code> がそのまま整える。明暗は OS の設定に追従する（<code
+      <code>@shimon-ch/vhtml-css</code> がそのまま整える。明暗は OS の設定に追従する（<code
         >&lt;meta name="color-scheme" content="light dark"&gt;</code
       >）。
     </p>
@@ -68,19 +68,19 @@
       </thead>
       <tbody>
         <tr>
-          <td><code>--flat-bg</code></td>
+          <td><code>--vhtml-bg</code></td>
           <td><code>light-dark(#ffffff, #121212)</code></td>
         </tr>
         <tr>
-          <td><code>--flat-fg</code></td>
+          <td><code>--vhtml-fg</code></td>
           <td><code>light-dark(#1a1a1a, #e6e6e6)</code></td>
         </tr>
         <tr>
-          <td><code>--flat-accent</code></td>
+          <td><code>--vhtml-accent</code></td>
           <td><code>light-dark(#0b57d0, #8ab4f8)</code></td>
         </tr>
         <tr>
-          <td><code>--flat-space</code></td>
+          <td><code>--vhtml-space</code></td>
           <td><code>0.5rem</code></td>
         </tr>
       </tbody>
@@ -89,7 +89,7 @@
     <h2>コード</h2>
     <pre><code>@layer site {
   :root {
-    --flat-accent: rebeccapurple;
+    --vhtml-accent: rebeccapurple;
   }
 }</code></pre>
 
@@ -156,7 +156,7 @@
     <details name="faq">
       <summary>見た目を変えたいときは</summary>
       <p>
-        <code>site</code> 層に書く。層の順序は <code>@flat-html/css</code>
+        <code>site</code> 層に書く。層の順序は <code>@shimon-ch/vhtml-css</code>
         が固定していて、後の層が必ず勝つ。
       </p>
     </details>

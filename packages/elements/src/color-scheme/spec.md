@@ -10,7 +10,7 @@
 
 ### JS なしで到達できる状態
 
-そのページ内での目的のすべて。3 つのラジオから選ぶと、`index.css` の `:root:has(…:checked)` が `:root` の `color-scheme` を上書きし、選択が即座に反映される。`@flat-html/css` の `tokens.css` が色を `light-dark()` で定義しているので、`color-scheme` が変わるだけで文字色・背景色・境界線と、ブラウザが描く部品（フォーム部品の枠、キャレット、スクロールバー）がまとめて追従する（ADR-0014）。
+そのページ内での目的のすべて。3 つのラジオから選ぶと、`index.css` の `:root:has(…:checked)` が `:root` の `color-scheme` を上書きし、選択が即座に反映される。`@shimon-ch/vhtml-css` の `tokens.css` が色を `light-dark()` で定義しているので、`color-scheme` が変わるだけで文字色・背景色・境界線と、ブラウザが描く部品（フォーム部品の枠、キャレット、スクロールバー）がまとめて追従する（ADR-0014）。
 
 ### JS が足す強化
 
@@ -22,7 +22,7 @@
 
 ### 出力の根要素
 
-`<fieldset data-flat="color-scheme">`。参照名 `flat-color-scheme` は出力に残らない。テンプレートが持つ `<link rel="stylesheet">` と `<script type="module">` は資産として `<head>` へ集約されるため（ADR-0013）、出力の根要素とはみなされず、`data-flat` も参照タグの属性の透過も受けない。CSS や開発者ツールでは `fieldset[data-flat="color-scheme"]` を足がかりにする。
+`<fieldset data-vhtml="color-scheme">`。参照名 `vhtml-color-scheme` は出力に残らない。テンプレートが持つ `<link rel="stylesheet">` と `<script type="module">` は資産として `<head>` へ集約されるため（ADR-0013）、出力の根要素とはみなされず、`data-vhtml` も参照タグの属性の透過も受けない。CSS や開発者ツールでは `fieldset[data-vhtml="color-scheme"]` を足がかりにする。
 
 ## 2 状態ではなく 3 状態にする理由
 
@@ -40,15 +40,15 @@ ADR-0014 は「基礎は `<input type="checkbox" switch>` と `:root:has(:checke
 <fieldset>
   <legend><slot name="legend">配色</slot></legend>
   <label>
-    <input type="radio" name="flat-color-scheme" value="system" checked />
+    <input type="radio" name="vhtml-color-scheme" value="system" checked />
     <slot name="system">自動</slot>
   </label>
   <label>
-    <input type="radio" name="flat-color-scheme" value="light" />
+    <input type="radio" name="vhtml-color-scheme" value="light" />
     <slot name="light">明</slot>
   </label>
   <label>
-    <input type="radio" name="flat-color-scheme" value="dark" />
+    <input type="radio" name="vhtml-color-scheme" value="dark" />
     <slot name="dark">暗</slot>
   </label>
 </fieldset>
@@ -60,7 +60,7 @@ ADR-0014 は「基礎は `<input type="checkbox" switch>` と `:root:has(:checke
 
 ### `name` を固定にしている理由と、その帰結
 
-`name="flat-color-scheme"` は固定で、引数では変えられない。固有 CSS のセレクタ `input[name="flat-color-scheme"]` と固有 JS の `localStorage` の鍵が同じ名前に結び付いているためで、可変にすると CSS を生成するか属性セレクタを緩めるかのどちらかが要る。
+`name="vhtml-color-scheme"` は固定で、引数では変えられない。固有 CSS のセレクタ `input[name="vhtml-color-scheme"]` と固有 JS の `localStorage` の鍵が同じ名前に結び付いているためで、可変にすると CSS を生成するか属性セレクタを緩めるかのどちらかが要る。
 
 帰結として、**1 ページに 2 つ置くと壊れる**。ラジオグループは「同じ form owner の中で同じ `name` を持つもの」という単位なので、どちらの `<fieldset>` も `<form>` の外にあれば 2 つ合わせて 1 グループになり、片方を選ぶともう片方の選択が消えて「どれも選ばれていない」見た目になる。逆に 2 つを別々の `<form>` の中に置くと別グループになり、両方が同時に選択されうる。そのとき CSS は後に書かれた規則（`value="dark"`）が勝つので、見た目と選択が食い違う。
 
@@ -70,11 +70,11 @@ ADR-0014 は「基礎は `<input type="checkbox" switch>` と `:root:has(:checke
 
 ```css
 @layer components {
-  :root:has(input[name="flat-color-scheme"][value="light"]:checked) {
+  :root:has(input[name="vhtml-color-scheme"][value="light"]:checked) {
     color-scheme: light;
   }
 
-  :root:has(input[name="flat-color-scheme"][value="dark"]:checked) {
+  :root:has(input[name="vhtml-color-scheme"][value="dark"]:checked) {
     color-scheme: dark;
   }
 }
@@ -82,13 +82,13 @@ ADR-0014 は「基礎は `<input type="checkbox" switch>` と `:root:has(:checke
 
 `value="system"` に規則がないのは、`tokens.css` の `:root { color-scheme: light dark }` がそのまま既定として残るため。切り替えで書き換えるのは `color-scheme` の 1 プロパティだけで、色そのものには触れない。消費側が `site` 層でトークンを上書きしていても、`light-dark()` の中身が入れ替わるだけなので上書きは保たれる。
 
-見た目の CSS は持たない。`<fieldset>`、`<legend>`、`<label>`、`<input type="radio">` は `@flat-html/css` の `base.css` がすでに整えている。
+見た目の CSS は持たない。`<fieldset>`、`<legend>`、`<label>`、`<input type="radio">` は `@shimon-ch/vhtml-css` の `base.css` がすでに整えている。
 
 ## 固有 JS
 
 `customElements.define` は呼ばない。この要素は Custom Element ではなく、JS は保存と復元だけを足す。
 
-- 読み込み時に `localStorage` の `flat-color-scheme` を読み、一致する値のラジオを選択状態にする
+- 読み込み時に `localStorage` の `vhtml-color-scheme` を読み、一致する値のラジオを選択状態にする
 - `document` の `change` を 1 つだけ監視し、`name` が一致する `<input>` の変更を保存する
 
 監視を `document` に置いているのは、要素ごとに登録先を探さずに済み、差し替えられた DOM でも効くため。
@@ -96,28 +96,28 @@ ADR-0014 は「基礎は `<input type="checkbox" switch>` と `:root:has(:checke
 ## 使い方
 
 ```html
-<flat-color-scheme></flat-color-scheme>
+<vhtml-color-scheme></vhtml-color-scheme>
 ```
 
 文言を差し替える場合:
 
 ```html
-<flat-color-scheme>
+<vhtml-color-scheme>
   <span slot="legend">Theme</span>
   <span slot="system">Auto</span>
   <span slot="light">Light</span>
   <span slot="dark">Dark</span>
-</flat-color-scheme>
+</vhtml-color-scheme>
 ```
 
 展開後:
 
 ```html
-<fieldset data-flat="color-scheme">
+<fieldset data-vhtml="color-scheme">
   <legend><span>Theme</span></legend>
-  <label><input type="radio" name="flat-color-scheme" value="system" checked /><span>Auto</span></label>
-  <label><input type="radio" name="flat-color-scheme" value="light" /><span>Light</span></label>
-  <label><input type="radio" name="flat-color-scheme" value="dark" /><span>Dark</span></label>
+  <label><input type="radio" name="vhtml-color-scheme" value="system" checked /><span>Auto</span></label>
+  <label><input type="radio" name="vhtml-color-scheme" value="light" /><span>Light</span></label>
+  <label><input type="radio" name="vhtml-color-scheme" value="dark" /><span>Dark</span></label>
 </fieldset>
 ```
 
@@ -140,7 +140,7 @@ APG は「グループ名を必ず与える」ことを求めている。`<legen
 
 - 1 ページに 1 つだけ置く（理由は上の「`name` を固定にしている理由と、その帰結」）
 - 差し込みで文言を置き換えるときも、`slot="legend"` の中身はグループ名として意味の通る語にする
-- ページが `<meta name="color-scheme" content="light dark">` を宣言していること。`@flat-html/css` を読み込むページの前提であり、この要素はその宣言を変えない
+- ページが `<meta name="color-scheme" content="light dark">` を宣言していること。`@shimon-ch/vhtml-css` を読み込むページの前提であり、この要素はその宣言を変えない
 
 ## 固有資産
 

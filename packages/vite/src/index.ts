@@ -11,8 +11,8 @@ import { transform, type TransformResult } from "./transform/index.ts";
 export { TemplateError, transform } from "./transform/index.ts";
 export type { TemplateSource, TransformOptions, TransformResult } from "./transform/index.ts";
 
-/** `flatHtml` プラグインの設定。 */
-export interface FlatHtmlOptions {
+/** `vhtml` プラグインの設定。 */
+export interface VhtmlOptions {
   /** テンプレートの探索先。先頭優先。相対パスは Vite の root 基準 */
   roots: string[];
   /** ページに渡すデータ */
@@ -69,15 +69,15 @@ function formatResolved(root: string, result: TransformResult): string[] {
   const rel = (p: string): string => path.relative(root, p) || p;
   return [
     ...result.layouts.map((l) => `layout ${l.href} → ${rel(l.path)}`),
-    ...result.resolved.map((r) => `flat-${r.name} → ${rel(r.path)}`),
+    ...result.resolved.map((r) => `vhtml-${r.name} → ${rel(r.path)}`),
   ];
 }
 
 /**
- * flat-html の Vite プラグイン。`transformIndexHtml` の `order: 'pre'` で純粋関数 `transform` を呼ぶだけにする（ADR-0020）。
+ * vhtml の Vite プラグイン。`transformIndexHtml` の `order: 'pre'` で純粋関数 `transform` を呼ぶだけにする（ADR-0020）。
  * 開発サーバーでは解決したテンプレート・レイアウト・資産を監視し、変更時に全体を再読み込みする。
  */
-export function flatHtml(options: FlatHtmlOptions): Plugin {
+export function vhtml(options: VhtmlOptions): Plugin {
   let config: ResolvedConfig;
   let resolvePackage: ResolvePackage;
   let server: ViteDevServer | undefined;
@@ -85,7 +85,7 @@ export function flatHtml(options: FlatHtmlOptions): Plugin {
   const logged = new Set<string>();
 
   return {
-    name: "flat-html",
+    name: "vhtml",
     configResolved(resolved) {
       config = resolved;
       resolvePackage = resolved.createResolver();
@@ -119,7 +119,7 @@ export function flatHtml(options: FlatHtmlOptions): Plugin {
           for (const line of lines) {
             if (logged.has(line)) continue;
             logged.add(line);
-            config.logger.info(`[flat-html] ${line}`);
+            config.logger.info(`[vhtml] ${line}`);
           }
           // 資産そのものは監視しない。中身が変わっても書き出す URL は変わらず、
           // 資産の更新は Vite の HMR が扱う。ここで全体再読み込みを出すと CSS の差し替えを潰す
@@ -131,7 +131,7 @@ export function flatHtml(options: FlatHtmlOptions): Plugin {
         } else if (lines.length > 0) {
           config.logger.info(
             [
-              `[flat-html] ${path.relative(config.root, ctx.filename)}`,
+              `[vhtml] ${path.relative(config.root, ctx.filename)}`,
               ...lines.map((l) => `  ${l}`),
             ].join("\n"),
           );
